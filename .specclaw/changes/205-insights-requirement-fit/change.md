@@ -31,3 +31,15 @@ Projects at risk rows (Delivery and People) show a small level word, High, Mediu
   Files: modules/insights/server/agents.ts, modules/insights/tests/briefing-length.test.ts
 
 ## Verify
+
+**Verdict:** PASS
+
+- AC-1: pass — `briefing-length.test.ts`: a four-sentence summary is dropped, at most five points are kept, "$14,200" and "Oct 19–21" do not split a sentence. The writer's instructions ask for three to five points, at most three sentences, one project per point and a good-news point. The page shows the new points after the next weekly run.
+- AC-2: pass — `risk-window.test.ts`: with 90 days a project going live in 200 days is not on Commercial, with 12 months it is; a project with no Delivery row stays listed; the row says "Goes live Oct 23".
+- AC-3: pass — `risk-level.test.ts` and `delivery-level.test.ts`: 72 and 60 are High, 59 and 30 are Medium, 29 and 0 are Low; the Delivery and People rows show the word; the health board uses the same 60 and 30.
+- AC-4: pass — `opportunity-order.test.ts`: Demand ↑ 38% (14 fit), Demand ↑ 21% (9 fit), then the cards with no demand figure.
+- Commands: Insights suite with Postgres up (`vitest run --config ../../vitest.config.ts --dir .`, 16 files, 37 tests) exit 0; `tsc --noEmit` (insights) exit 0; `pnpm lint` exit 0 (36 tasks, graph check ok); `specclaw-preset-check .` exit 1 on the 4,572 findings that were already there (4,572 before, 4,572 after, none added); `specclaw-quality-scan . --gate` exit 2, a tool did not run; `specclaw-screenshot` exit 3, Playwright unavailable.
+- Quality: not_run (the scan's tool is missing on this machine).
+- Screenshots: mock at `.specclaw/mock/index.html#205-insights-requirement-fit`; compared by eye: Thevinu, 5 Dec 2026, live page at `/insights` (Delivery, Commercial and People tabs, Opportunities order, briefing) accepted as good.
+- Size waiver: this branch sits on top of PR #139 (changes 116 to 204), so the count against main is 7003 lines; this change itself adds 86 lines and removes 15.
+- Review: not run (costs tokens; asked first).
