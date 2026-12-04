@@ -21,7 +21,7 @@ Projects at risk rows (Delivery and People) show a small level word, High, Mediu
 
 ## Tasks
 
-- [ ] `T1` — Risk rows say High, Medium or Low, with the 60 and 30 cut-offs on the rows and the health board (AC-3)
+- [x] `T1` — Risk rows say High, Medium or Low, with the 60 and 30 cut-offs on the rows and the health board (AC-3)
   Files: modules/insights/ui/RiskLine.tsx, modules/insights/ui/RiskDelivery.tsx, modules/insights/ui/RiskPeople.tsx, modules/insights/ui/insights.css, modules/insights/server/health-delivery.ts, modules/insights/tests/delivery-level.test.ts, modules/insights/tests/risk-level.test.ts
 - [ ] `T2` — Commercial and People list only projects that go live inside the window, and Commercial says when (AC-2)
   Files: modules/insights/ui/Risks.tsx, modules/insights/ui/RiskCommercial.tsx, modules/insights/tests/risk-window.test.ts
