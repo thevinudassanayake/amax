@@ -12,7 +12,11 @@ const LABEL: Record<RiskTab, string> = { delivery: "Delivery", commercial: "Comm
 const VIEW = { delivery: RiskDelivery, commercial: RiskCommercial, people: RiskPeople };
 
 export function Risks({ risks, tab, horizon }: { risks: InsightRef[]; tab: RiskTab; horizon: Horizon }) {
-  const rows = risks.filter((r) => r.data.tab === tab && (tab !== "delivery" || num(r.data.daysLeft) <= horizonDays(horizon)));
+  const live = new Map(risks.filter((r) => r.data.tab === "delivery").map((r) => [String(r.data.projectId), r.data]));
+  const rows = risks.filter((r) => r.data.tab === tab).flatMap((r) => {
+    const d = live.get(String(r.data.projectId));
+    return d && num(d.daysLeft) > horizonDays(horizon) ? [] : [d ? { ...r, data: { ...r.data, goLive: d.goLive } } : r];
+  });
   const View = VIEW[tab];
   return (
     <section className="card flush pinnable" id="risks" aria-labelledby="risks-title">
