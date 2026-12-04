@@ -11,13 +11,19 @@ function Spark({ values }: { values: number[] }) {
   return <svg className="spark" viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke="var(--violet)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" /></svg>;
 }
 
+const demandOf = (o: InsightRef) => { const m = /(\d+)\s*%/.exec(String(o.data.chip ?? "")); return m ? Number(m[1]) : null; };
+export const byDemandThenFit = (items: InsightRef[]) => [...items].sort((a, b) => {
+  const [x, y] = [demandOf(a), demandOf(b)];
+  return (y ?? -1) - (x ?? -1) || Number(b.data.fit ?? 0) - Number(a.data.fit ?? 0);
+});
+
 export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon: string }) {
   return (
     <section className="card pinnable" aria-labelledby="opp-title">
       <div className="card-head"><h2 id="opp-title">Opportunities from your skills</h2><span className="muted small">Your people&apos;s skills matched with market demand</span><PinButton pin={viewPin("Opportunities from your skills", horizon)} /></div>
       {!items.length ? <p className="empty-line">No opportunities yet. The skills-to-opportunity match runs every Monday.</p> : (
         <div className="opp">
-          {items.map((o) => {
+          {byDemandThenFit(items).map((o) => {
             const spark = Array.isArray(o.data.spark) ? (o.data.spark as number[]) : [];
             const action = String(o.data.action ?? "Discuss");
             return (

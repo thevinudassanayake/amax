@@ -25,7 +25,7 @@ Projects at risk rows (Delivery and People) show a small level word, High, Mediu
   Files: modules/insights/ui/RiskLine.tsx, modules/insights/ui/RiskDelivery.tsx, modules/insights/ui/RiskPeople.tsx, modules/insights/ui/insights.css, modules/insights/server/health-delivery.ts, modules/insights/tests/delivery-level.test.ts, modules/insights/tests/risk-level.test.ts
 - [x] `T2` — Commercial and People list only projects that go live inside the window, and Commercial says when (AC-2)
   Files: modules/insights/ui/Risks.tsx, modules/insights/ui/RiskCommercial.tsx, modules/insights/tests/risk-window.test.ts
-- [ ] `T3` — Opportunities ordered by demand, then people fit (AC-4)
+- [x] `T3` — Opportunities ordered by demand, then people fit (AC-4)
   Files: modules/insights/ui/Opportunities.tsx, modules/insights/tests/opportunity-order.test.ts
 - [ ] `T4` — Briefing: three to five points, at most three sentences, one project per point, good news (AC-1)
   Files: modules/insights/server/agents.ts, modules/insights/tests/briefing-length.test.ts
