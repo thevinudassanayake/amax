@@ -27,7 +27,7 @@ Projects at risk rows (Delivery and People) show a small level word, High, Mediu
   Files: modules/insights/ui/Risks.tsx, modules/insights/ui/RiskCommercial.tsx, modules/insights/tests/risk-window.test.ts
 - [x] `T3` — Opportunities ordered by demand, then people fit (AC-4)
   Files: modules/insights/ui/Opportunities.tsx, modules/insights/tests/opportunity-order.test.ts
-- [ ] `T4` — Briefing: three to five points, at most three sentences, one project per point, good news (AC-1)
+- [x] `T4` — Briefing: three to five points, at most three sentences, one project per point, good news (AC-1)
   Files: modules/insights/server/agents.ts, modules/insights/tests/briefing-length.test.ts
 
 ## Verify
