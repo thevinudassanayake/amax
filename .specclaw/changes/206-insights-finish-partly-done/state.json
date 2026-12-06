@@ -1,0 +1,10 @@
+{
+  "change": "206-insights-finish-partly-done",
+  "phase": "build",
+  "branch": "specclaw/206-insights-finish-partly-done",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-06T15:12:58Z"},
+    "tasks": {"status":"done","at":"2026-12-06T15:13:26Z"},
+    "build": {"status":"in-progress","at":"2026-12-06T15:14:21Z"}
+  }
+}
