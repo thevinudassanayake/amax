@@ -9,7 +9,7 @@ export function Src({ sources, confidence, asOf, tail }: { sources: InsightSourc
   return (
     <small className="src">
       From {listed(sources.map((s) => <a key={`${s.label}${s.evidenceRef}`} href={s.evidenceRef}>{s.label}</a>))}
-      {confidence && `; ${confidence} confidence`}{asOf && `; ${shortDay(asOf)}`}{tail && `. ${tail}`}
+      {`; ${sources.length} signal${sources.length === 1 ? "" : "s"}`}{confidence && `; ${confidence} confidence`}{asOf && `; ${shortDay(asOf)}`}{tail && `. ${tail}`}
     </small>
   );
 }

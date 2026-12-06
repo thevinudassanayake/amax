@@ -21,7 +21,7 @@ Every "From ..." line gets "; 3 signals" before the confidence. A "Bench in ..."
 
 ## Tasks
 
-- [ ] `T1` — Every "From ..." line shows how many signals the card rests on (AC-1)
+- [x] `T1` — Every "From ..." line shows how many signals the card rests on (AC-1)
   Files: modules/insights/ui/parts.tsx, modules/insights/tests/signal-count.test.ts
 - [ ] `T2` — Bench cards carry an 8-quarter chart and the year-on-year demand from the presales board (AC-2)
   Files: modules/presales/server/created.ts, modules/presales/contracts.ts, modules/insights/server/match.ts, modules/insights/tests/bench-demand.test.ts

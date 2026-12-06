@@ -21,7 +21,7 @@ test("AC1 the briefing, risks, opportunities, talent, market and trends, each in
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Insights");
   await expect(page.locator(".brief .sub")).toHaveText("Written by the strategy agent on Mon Oct 12 from 1,284 signals. Each point links to its evidence.");
   await expect(page.locator(".brief ol > li")).toHaveCount(3);
-  await expect(page.locator(".brief ol > li").first().locator(".src")).toHaveText("From sprint data, pipeline run 1190 and meeting logs in amax; high confidence; Oct 12");
+  await expect(page.locator(".brief ol > li").first().locator(".src")).toHaveText("From sprint data, pipeline run 1190 and meeting logs in amax; 3 signals; high confidence; Oct 12");
   await expect(page.locator("tr[data-risk='Fleet Tracker']")).toContainText("71%");
   await expect(page.locator(".tcard")).toHaveCount(3);
   await expect(page.getByText("↑ 17.9% headcount this year (156 → 184)")).toBeVisible();
