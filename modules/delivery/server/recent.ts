@@ -1,13 +1,8 @@
 import { sql } from "drizzle-orm";
-import { can, type Viewer } from "@amax/auth";
-import { isSystemContext, type ServiceContext } from "@amax/core/server";
 import type { Tx } from "@amax/db";
+import { mayRead, type Reader } from "./schedule";
 
 export type DeploymentEvent = { releaseId: string; projectId: string; projectKey: string; projectName: string; legalEntityId: string | null; version: string; environment: string; production: boolean; status: "deployed" | "rolled-back"; on: string };
-
-type Reader = Viewer | ServiceContext;
-const mayRead = (r: Reader, at: { legalEntityId: string | null; projectId: string }) =>
-  "actor" in r ? (r.viewer ? can(r.viewer as Viewer, "delivery:read", at) : isSystemContext(r)) : can(r, "delivery:read", at);
 
 export async function recentDeployments(tx: Tx, reader: Reader, since: string): Promise<DeploymentEvent[]> {
   const rows = await tx.execute(sql`select r.id as release_id, pr.id as project_id, pr.key, pr.name, pr.legal_entity_id, r.version, e.name as environment, e.is_prod, d.status, d.at::date::text as on

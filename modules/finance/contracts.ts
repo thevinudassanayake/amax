@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
+import { mayRead, type Reader } from "./server/reader";
 import type { Tx } from "@amax/db";
-import { can, type Viewer } from "@amax/auth";
-import { isSystemContext, type ServiceContext } from "@amax/core/server";
 
 export const CONTRACT_KINDS = ["fixed", "tm", "retainer"] as const;
 export type ContractKind = (typeof CONTRACT_KINDS)[number];
@@ -22,10 +21,6 @@ export type CreditNoteIssued = InvoiceIssued & { creditsId: string };
 export type PaymentRecorded = { paymentId: string; invoiceId: string; contractId: string; legalEntityId: string; by: string };
 
 export type ContractRef = { id: string; projectId: string; legalEntityId: string; kind: ContractKind; currency: string; value: string; invoiced: string; open: string };
-
-type Reader = Viewer | ServiceContext;
-const mayRead = (r: Reader, legalEntityId: string) =>
-  "actor" in r ? (r.viewer ? can(r.viewer as Viewer, "finance:read", { legalEntityId }) : isSystemContext(r)) : can(r, "finance:read", { legalEntityId });
 
 export async function listContractRefs(tx: Tx, reader: Reader): Promise<ContractRef[]> {
   const rows = await tx.execute(sql`select c.id, c.project_id, c.legal_entity_id, c.kind, c.currency, round(c.value, 2)::text as value,

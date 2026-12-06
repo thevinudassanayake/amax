@@ -1,13 +1,8 @@
 import { sql } from "drizzle-orm";
-import { can, type Viewer } from "@amax/auth";
-import { isSystemContext, type ServiceContext } from "@amax/core/server";
 import type { Tx } from "@amax/db";
+import { mayRead, type Reader } from "./reader";
 
 export type MoneyEvent = { kind: "payment" | "invoice"; id: string; contractId: string; legalEntityId: string; client: string; number: string; amount: string; currency: string; on: string };
-
-type Reader = Viewer | ServiceContext;
-const mayRead = (r: Reader, legalEntityId: string) =>
-  "actor" in r ? (r.viewer ? can(r.viewer as Viewer, "finance:read", { legalEntityId }) : isSystemContext(r)) : can(r, "finance:read", { legalEntityId });
 
 export async function recentMoney(tx: Tx, reader: Reader, since: string): Promise<MoneyEvent[]> {
   const rows = await tx.execute(sql`
