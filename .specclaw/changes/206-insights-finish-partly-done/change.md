@@ -38,3 +38,16 @@ Under the Projects at risk title, one line says what the open tab adds. Commerci
   Files: modules/insights/server/agents.ts, modules/insights/tests/briefing-order.test.ts
 
 ## Verify
+
+**Verdict:** PASS
+
+- AC-1: pass — `opportunity-window.test.ts` (Postgres): after the skills match, Next 90 days lists only the bench cards for the next three months and 12 months adds the later months, stored for 12 months. On the dev database the match now stores 2 cards for 90 days and 3 more for 12 months. The old count in `agents.test.ts` moved from 1 match to 4.
+- AC-2: pass — `risk-trend.test.ts`: 40 to 60 is worse, 60 to 40 is better, 50 to 52 is steady, no earlier run is steady; Commercial and People rows show "↓ worse" and "↑ better". On the dev database every Commercial and People row now carries a trend.
+- AC-3: pass — `commercial-risk.test.ts`: 94% of the time used and 20% invoiced is 74% behind, High; rows come out High before Low before the row with no dates; the "20% invoiced. 80% still to invoice." sentence stays.
+- AC-4: pass — `briefing-order.test.ts`: impact plus urgency first, then the newest source day; an unrated point counts as 2 and 2.
+- AC-5: pass — `risk-caption.test.ts`: each tab shows its one-line caption.
+- Commands: Insights suite with Postgres up (`vitest run --config ../../vitest.config.ts --dir .`, 21 files, 42 tests) exit 0; `pnpm lint` exit 0 (36 tasks, graph check ok); `tsc --noEmit` (insights) exit 0; `specclaw-preset-check .` exit 1 on 4,568 findings that were already there (4,572 before, 4,568 after, none added); `specclaw-quality-scan .` ran jscpd, lizard not run, 0 duplicated lines in the files this change touched; `specclaw-screenshot` not run, Playwright cannot sign in here.
+- Quality: 939 → 939 duplicated lines across the repo, none in this change's files; lizard not_run.
+- Screenshots: mock at `.specclaw/mock/index.html#206-insights-finish-partly-done`; compared by eye: Thevinu, 6 Dec 2026, live page at `/insights`. The owner saw no visible difference and accepted it: the changes are small (a caption line, a trend word under the name, a risk percentage on Commercial, more bench cards on 12 months).
+- Size waiver: this branch sits on top of PR #139 (changes 116 to 204) and change 205, so the count against main is large; this change itself adds about 90 production lines and removes about 40.
+- Review: not run (costs tokens; asked first).
