@@ -45,7 +45,7 @@ Each Projects at risk row gets a "Suggestion" button that opens a panel under th
   Depends: T1
 - [x] `T3` — The briefing reads releases, rollbacks, payments and invoices (AC-3)
   Files: modules/delivery/contracts.ts, modules/delivery/server/recent.ts, modules/finance/contracts.ts, modules/finance/server/recent.ts, modules/insights/server/events.ts, modules/insights/server/agents.ts, modules/insights/server/briefing-points.ts, modules/insights/tests/briefing-events.test.ts
-- [ ] `T4` — A release, rollback or payment refreshes the briefing (AC-4)
+- [x] `T4` — A release, rollback or payment refreshes the briefing (AC-4)
   Files: modules/insights/server/refresh.ts, modules/insights/module.ts, modules/insights/tests/briefing-refresh.test.ts
   Depends: T3
 - [ ] `T5` — A weekly research job records internet demand cards for bench skills (AC-5, AC-7)

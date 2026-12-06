@@ -5,6 +5,7 @@ import { chatSuggestions } from "./chat-suggestions";
 import { EVENTS, type InsightDismissed, type InsightRecorded, type RiskDecided, type RisksRetired } from "./contracts";
 import { insightsFixtures } from "./fixtures";
 import { mcpTools } from "./mcp";
+import { briefingOnPayment, briefingOnRelease } from "./server/refresh";
 import { insightsOverview } from "./server/overview";
 import { briefingKind } from "./server/agents";
 import { InsightsPage } from "./ui/InsightsPage";
@@ -40,6 +41,7 @@ export default defineModule({
   suggestions: [briefingKind],
   events: {
     emits: Object.values(EVENTS),
+    handles: [briefingOnRelease, briefingOnPayment],
     payloads: {
       [EVENTS.recorded]: declarePayload<InsightRecorded>({ insightId: "plain", kind: "plain", sources: "plain", by: "plain" }),
       [EVENTS.dismissed]: declarePayload<InsightDismissed>({ insightId: "plain", kind: "plain", by: "plain" }),
