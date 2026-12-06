@@ -14,7 +14,7 @@ export const HORIZONS = ["90d", "12m"] as const;
 export type Horizon = (typeof HORIZONS)[number];
 
 /** The recurring agent jobs insights runs (029 schedules). */
-export const JOBS = { briefing: "insights.briefing", riskScan: "insights.risk-scan", skillsMatch: "insights.skills-match" } as const;
+export const JOBS = { briefing: "insights.briefing", riskScan: "insights.risk-scan", skillsMatch: "insights.skills-match", research: "insights.market-research" } as const;
 
 export const EVENTS = { recorded: "insights.insight.recorded", dismissed: "insights.insight.dismissed", retired: "insights.risk.retired", decided: "insights.risk.decided" } as const;
 /** Ids and counts only: never the insight's text. */

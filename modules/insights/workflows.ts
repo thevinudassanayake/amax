@@ -2,6 +2,7 @@ import { cron, defineWorkflow, step } from "@amax/workflows";
 import { JOBS } from "./contracts";
 import { writeBriefing } from "./server/agents";
 import { matchSkills } from "./server/match";
+import { researchMarket } from "./server/research";
 import { scanRisks } from "./server/risk";
 
 // 026 T3: each agent is a 029 workflow on a schedule, switchable like any other (Settings, Workflows,
@@ -12,10 +13,12 @@ export const briefingWorkflow = defineWorkflow({
 });
 export const riskWorkflow = defineWorkflow({ name: JOBS.riskScan, title: "Project risk scan", run: async (ctx) => step("scan", () => scanRisks(ctx.tenantId), { timeout: "5m" }) });
 export const matchWorkflow = defineWorkflow({ name: JOBS.skillsMatch, title: "Skills-to-opportunity match", run: async (ctx) => step("match", () => matchSkills(ctx.tenantId), { timeout: "5m" }) });
+export const researchWorkflow = defineWorkflow({ name: JOBS.research, title: "Internet demand research", run: async (ctx) => step("research", () => researchMarket(ctx.tenantId), { timeout: "5m" }) });
 
 export const schedules = [
   cron({ name: JOBS.briefing, title: "Weekly strategy briefing", workflow: JOBS.briefing, cron: "0 7 * * 1", description: "This week's briefing from the current insights, each point with its sources" }),
   cron({ name: JOBS.riskScan, title: "Project risk scan", workflow: JOBS.riskScan, cron: "0 6 * * *", description: "Allocations, approved leave and logged hours on each project" }),
+  cron({ name: JOBS.research, title: "Internet demand research", workflow: JOBS.research, cron: "0 5 * * 1", description: "Public job listings and tech news, matched to the skills on the bench" }),
   cron({ name: JOBS.skillsMatch, title: "Skills-to-opportunity match", workflow: JOBS.skillsMatch, cron: "0 6 * * 1", description: "Who rolls off, what they're certified in, and the open pipeline" }),
 ];
-export const workflows = [briefingWorkflow, riskWorkflow, matchWorkflow];
+export const workflows = [briefingWorkflow, riskWorkflow, matchWorkflow, researchWorkflow];
