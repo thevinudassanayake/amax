@@ -7,6 +7,7 @@ import { insightOf, jobOf } from "./pins";
 import { boardPackCsv } from "./server/csv";
 import { recurringJobs } from "./server/jobs";
 import { ctxFor, read, READ } from "./server/read";
+import { DecisionInput, decideRisk } from "./server/decide";
 import { insightById } from "./server/store";
 import { getInsights } from "./server/views";
 import { dismissInsight, recordInsight, setBriefingReader } from "./server/write";
@@ -35,6 +36,12 @@ export const mcpTools: McpToolDef[] = [
     input: recordInsight.spec.input, service: recordInsight, run: (v, a, s) => recordInsight(ctxFor(v, s), a) }),
   tool({ scope: "write", permission: "insights:dismiss", name: "dismiss_insight", description: "Dismiss an insight so it no longer shows. Its record and sources are kept for two years.",
     input: dismissInsight.spec.input, service: dismissInsight, run: (v, a, s) => dismissInsight(ctxFor(v, s), a) }),
+  tool({ scope: "write", permission: "insights:decide", name: "decide_risk_suggestion", description: "Record the user's decision on the suggestion shown on a Projects at risk row: accepted, changed (with a note) or dismissed. It records who decided and when; it changes no plan, date, resource or task.",
+    input: DecisionInput, service: decideRisk,
+    run: async (v, a, s) => {
+      if (!(await read(v, (tx) => insightById(tx, v, a.insightId)))) throw Object.assign(new Error("no such insight"), { code: "not_found" });
+      return decideRisk(ctxFor(v, s), { ...a, byName: v.name });
+    } }),
   tool({ scope: "write", permission: "insights:admin", name: "set_briefing_reader", description: "Choose the person the weekly strategy briefing is written for. It reads only the insights they may see.",
     input: setBriefingReader.spec.input, service: setBriefingReader, run: (v, a, s) => setBriefingReader(ctxFor(v, s), a) }),
 ];

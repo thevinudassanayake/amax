@@ -2,7 +2,7 @@ import { declarePayload, defineModule } from "@amax/core";
 import { chatIntents } from "./chat";
 import { insightRules } from "./chat-rules";
 import { chatSuggestions } from "./chat-suggestions";
-import { EVENTS, type InsightDismissed, type InsightRecorded, type RisksRetired } from "./contracts";
+import { EVENTS, type InsightDismissed, type InsightRecorded, type RiskDecided, type RisksRetired } from "./contracts";
 import { insightsFixtures } from "./fixtures";
 import { mcpTools } from "./mcp";
 import { insightsOverview } from "./server/overview";
@@ -22,8 +22,8 @@ export default defineModule({
   integratesWith: ["allocations", "leave", "finance", "it-access", "recruitment", "learning", "reports", "onboarding"],
   // The mock's admin, leadership and PM open Insights; each insight still shows only within the
   // viewer's legal entities, and live figures only what the other modules let them see.
-  permissions: ["insights:read", "insights:record", "insights:dismiss", "insights:admin"],
-  grants: { Leadership: [...READ, "insights:record", "insights:dismiss"], PM: READ },
+  permissions: ["insights:read", "insights:record", "insights:dismiss", "insights:decide", "insights:admin"],
+  grants: { Leadership: [...READ, "insights:record", "insights:dismiss", "insights:decide"], PM: [...READ, "insights:decide"] },
   routes: [{ path: "", title: "Insights", component: InsightsPage }],
   mcpTools,
   overview: insightsOverview as never,
@@ -33,6 +33,7 @@ export default defineModule({
   // 032: an insight and its sources (which cascade with it) are kept two years from the day they are as of.
   retention: [
     { table: "insights.insight", label: "Insights and their sources", subject: ["recorded_by", "dismissed_by"], fields: ["recorded_by", "dismissed_by", "body", "suggestion"], keep: { data: "the screen's figures for its kind; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["as_of"] }, action: "delete" },
+    { table: "insights.decision", label: "Decisions on risk suggestions", subject: ["decided_by"], fields: ["decided_by", "decided_by_name", "note"], keep: { data: "the decision and its suggestion; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["decided_at"] }, action: "delete" },
   ],
   workflows,
   schedules,
@@ -43,6 +44,7 @@ export default defineModule({
       [EVENTS.recorded]: declarePayload<InsightRecorded>({ insightId: "plain", kind: "plain", sources: "plain", by: "plain" }),
       [EVENTS.dismissed]: declarePayload<InsightDismissed>({ insightId: "plain", kind: "plain", by: "plain" }),
       [EVENTS.retired]: declarePayload<RisksRetired>({ tab: "plain", retired: "plain", by: "plain" }),
+      [EVENTS.decided]: declarePayload<RiskDecided>({ insightKey: "plain", decision: "plain", by: "plain" }),
     },
   },
   fixtures: [insightsFixtures],

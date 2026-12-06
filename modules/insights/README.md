@@ -11,7 +11,7 @@ The weekly agent briefing, projects at risk, opportunities from your people's sk
 - **Recurring agent work (AC-3):** every installed module's agent jobs (the schedules behind its 006 suggestion kinds, the inbox agent's "Teams and email scan" among them) and insights' own. The switch asks amax to `set_schedule_enabled` (Settings, Workflows' permission); others see On or Paused.
 - **Contracts** (`contracts.ts`): `KINDS`, `CONFIDENCE`, `HORIZONS`, `JOBS`, `EVENTS` and payload types, `InsightRef`, `currentInsights(tx, viewer, { kind, horizon })`.
 - **Events:** `insights.insight.recorded` and `insights.insight.dismissed` (ids, kind, counts and who; never the text).
-- **MCP tools:** read `get_insights` (format `board-pack-csv`), `get_insight`, `get_insight_job`; write `record_insight`, `dismiss_insight`, `set_briefing_reader`. Chat intent: record an insight.
+- **MCP tools:** read `get_insights` (format `board-pack-csv`), `get_insight`, `get_insight_job`; write `record_insight`, `dismiss_insight`, `decide_risk_suggestion` (accept, change or dismiss a risk row's suggestion; records who and when), `set_briefing_reader`. Chat intent: record an insight.
 - **Retention (032):** an insight and its sources two years from the day it is as of, then deleted.
 - **Depends on** hr, delivery, time and presales. **Integrates with** allocations, leave, finance, it-access, recruitment, learning and reports, each optional: without them their figures are left out (and said so) and the agents skip what they can't read.
 - **Fixtures:** the demo's pinned today (Oct 16), Maya as the briefing reader, and the mock's briefing, People risks, opportunities, talent records, market position and trends, all fictional and each with sources.

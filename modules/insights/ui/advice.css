@@ -5,3 +5,5 @@
 .insights .advice-body{margin-top:8px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--violet) 8%,transparent)}
 .insights .advice-body ul{margin:6px 0;padding-left:18px}
 .insights .advice-body p{margin:6px 0 0}
+.insights .advice-done{margin:8px 0 0;font-weight:700;font-size:13px}
+.insights .advice-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}

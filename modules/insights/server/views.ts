@@ -1,5 +1,6 @@
 import type { Viewer } from "@amax/auth";
 import { HORIZONS, type Horizon, type InsightRef } from "../contracts";
+import { withDecisions } from "./decide";
 import { canSwitch, recurringJobs } from "./jobs";
 import { certifications, headcount, pipeline, teamUtilisation } from "./live";
 import { read, settingsOf } from "./read";
@@ -25,7 +26,7 @@ export async function getInsights(v: Viewer, horizon: Horizon = "90d") {
     return {
       today, horizon, notes,
       briefing: latest(of("briefing")),
-      risks: of("risk"),
+      risks: await withDecisions(tx, of("risk")),
       opportunities: of("opportunity"),
       trends: of("trend"),
       talent: { headcount: { ...people, value: { ...people.value, ids: undefined } }, certifications: certs, aiSkills: byKey(of("talent"), "talent:ai-skills"), promoted: byKey(of("talent"), "talent:promotions") },
