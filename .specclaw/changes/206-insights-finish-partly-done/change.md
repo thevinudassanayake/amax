@@ -34,7 +34,7 @@ Under the Projects at risk title, one line says what the open tab adds. Commerci
   Depends: T2
 - [x] `T4` — Opportunities follow the 90 days / 12 months switch (AC-1)
   Files: modules/insights/server/match.ts, modules/insights/tests/opportunity-window.test.ts
-- [ ] `T5` — Briefing points saved in order of impact and urgency (AC-4)
+- [x] `T5` — Briefing points saved in order of impact and urgency (AC-4)
   Files: modules/insights/server/agents.ts, modules/insights/tests/briefing-order.test.ts
 
 ## Verify

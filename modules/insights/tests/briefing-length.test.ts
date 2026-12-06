@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { sentenceCount, sourced } from "../server/agents";
+import { sentenceCount, sourced } from "../server/briefing-points";
 import type { InsightRef } from "../contracts";
 
 const src = { label: "allocations", evidenceRef: "/allocations" };
