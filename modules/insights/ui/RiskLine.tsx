@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { InsightRef } from "../contracts";
 import { insightPin } from "../pins";
 import { AskButton } from "./AskButton";
+import { RiskAdvice } from "./RiskAdvice";
 
 export const levelWord = (n: number) => (n >= 60 ? "High" : n >= 30 ? "Medium" : "Low");
 export const meter = (n: number) => (n >= 60 ? "var(--coral)" : n >= 30 ? "var(--amber)" : "var(--mint)");
@@ -19,6 +20,7 @@ export function RiskLine({ r, tone, sub, mid, big, label, button, prompt, level 
         <span className="story-pct"><b>{big}%</b><small>{label}</small>{level && <span className="lvl">{levelWord(big)}<span className="sr"> risk</span></span>}</span>
       </div>
       <span className="story-act"><AskButton label={button} name={`${button}: ${r.title}`} prompt={prompt} pin={insightPin(r)} className="btn sm" /><PinButton pin={insightPin(r)} /></span>
+      <RiskAdvice r={r} />
     </article>
   );
 }

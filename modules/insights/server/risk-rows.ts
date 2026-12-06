@@ -9,6 +9,7 @@ import { can, type Viewer } from "@amax/auth";
 import { moduleOn } from "./health-scope";
 import { commercialRisk } from "./risk-commercial";
 import { deliveryRisk } from "./risk-delivery";
+import { withAdvice } from "./risk-advice";
 import { projectRisk } from "./risk-people";
 import { withTrend } from "./risk-trend";
 import { recordInsight, type InsightInput } from "./write";
@@ -19,7 +20,7 @@ export const asJob = (tenantId: string, p?: ProjectRef) => contextFor.job(tenant
 
 async function save(tenantId: string, p: ProjectRef, row: InsightInput | null) {
   if (!row) return [];
-  await recordInsight(asJob(tenantId, p), row);
+  await recordInsight(asJob(tenantId, p), withAdvice(row));
   return [row.key!];
 }
 
