@@ -12,7 +12,7 @@ const MAX_POINTS = 5, MAX_SENTENCES = 3;
 const keyOf = (s: { label: string; evidenceRef: string }) => `${s.label}\n${s.evidenceRef}`;
 const byImportance = (a: { impact: number; urgency: number; newest: string }, b: typeof a) => b.impact + b.urgency - (a.impact + a.urgency) || (a.newest < b.newest ? 1 : a.newest > b.newest ? -1 : 0);
 
-export function sourced(proposed: unknown[], given: InsightRef[]) {
+export function sourced(proposed: unknown[], given: Pick<InsightRef, "sources" | "asOf" | "scope" | "needs">[]) {
   return proposed.flatMap((p) => {
     const v = Point.safeParse(p);
     if (!v.success || sentenceCount(v.data.body) > MAX_SENTENCES) return [];

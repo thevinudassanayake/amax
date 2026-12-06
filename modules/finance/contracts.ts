@@ -38,6 +38,8 @@ export async function listContractRefs(tx: Tx, reader: Reader): Promise<Contract
   }));
 }
 
+export { recentMoney, type MoneyEvent } from "./server/recent";
+
 export type ReadyLine = { draftId: string; contractId: string; projectId: string; description: string; amount: string };
 export type ReadyToInvoice = { currency: string; total: string; lines: ReadyLine[] };
 

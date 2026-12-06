@@ -43,8 +43,8 @@ Each Projects at risk row gets a "Suggestion" button that opens a panel under th
 - [x] `T2` — Decisions on a suggestion are recorded with who and when and shown on the row (AC-2)
   Files: modules/insights/db/migrations/0002_decision.sql, modules/insights/server/decide.ts, modules/insights/server/views.ts, modules/insights/contracts.ts, modules/insights/module.ts, modules/insights/mcp.ts, modules/insights/chat-rules.ts, modules/insights/README.md, modules/insights/ui/RiskAdvice.tsx, modules/insights/ui/advice.css, modules/insights/tests/risk-decision.test.ts, modules/insights/tests/standard.test.ts
   Depends: T1
-- [ ] `T3` — The briefing reads releases, rollbacks, payments and invoices (AC-3)
-  Files: modules/delivery/contracts.ts, modules/finance/contracts.ts, modules/insights/server/events.ts, modules/insights/server/agents.ts, modules/insights/tests/briefing-events.test.ts
+- [x] `T3` — The briefing reads releases, rollbacks, payments and invoices (AC-3)
+  Files: modules/delivery/contracts.ts, modules/delivery/server/recent.ts, modules/finance/contracts.ts, modules/finance/server/recent.ts, modules/insights/server/events.ts, modules/insights/server/agents.ts, modules/insights/server/briefing-points.ts, modules/insights/tests/briefing-events.test.ts
 - [ ] `T4` — A release, rollback or payment refreshes the briefing (AC-4)
   Files: modules/insights/server/refresh.ts, modules/insights/module.ts, modules/insights/tests/briefing-refresh.test.ts
   Depends: T3
