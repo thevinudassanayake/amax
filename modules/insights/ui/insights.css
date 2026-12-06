@@ -75,6 +75,7 @@
 /* Delivery risk stories: one slim line per project; the bar is a progress bar toward the goal flag (solid = where the work will be on goal day, striped = still missing). */
 .insights .stories{display:grid;gap:8px;padding:8px 12px 14px}
 .insights .story{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 0;border-radius:16px;border:1px solid var(--line-2);background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 9%,var(--card)),var(--card) 38%);box-shadow:inset 5px 0 0 var(--tone)}
+.insights .risk-note{margin:0;padding:0 20px 10px}
 .insights .story-open{flex:1;min-width:0;display:grid;grid-template-columns:150px minmax(0,1fr) 112px;align-items:center;gap:18px;padding:12px 8px 12px 20px}
 .insights .story-name b{display:block;font-size:15px}.insights .story-name small{display:block;color:var(--ink-3);font-size:12.5px}
 .insights .story-mid{display:block;min-width:0}

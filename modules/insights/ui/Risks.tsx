@@ -10,6 +10,7 @@ import { num } from "./parts";
 
 const LABEL: Record<RiskTab, string> = { delivery: "Delivery", commercial: "Commercial", people: "People" };
 const VIEW = { delivery: RiskDelivery, commercial: RiskCommercial, people: RiskPeople };
+const ADDS: Record<RiskTab, string> = { delivery: "Delivery: will the date hold? Finished work against the days left.", commercial: "Commercial: is invoicing keeping up with the calendar?", people: "People: do leave or low hours put the plan at risk?" };
 
 export function Risks({ risks, tab, horizon }: { risks: InsightRef[]; tab: RiskTab; horizon: Horizon }) {
   const live = new Map(risks.filter((r) => r.data.tab === "delivery").map((r) => [String(r.data.projectId), r.data]));
@@ -27,6 +28,7 @@ export function Risks({ risks, tab, horizon }: { risks: InsightRef[]; tab: RiskT
         </nav>
         <PinButton pin={viewPin(`Projects at risk, ${LABEL[tab].toLowerCase()}`, horizon)} />
       </div>
+      <p className="muted small risk-note">{ADDS[tab]}</p>
       {rows.length ? <View rows={rows} /> : <p className="empty-line">No {LABEL[tab].toLowerCase()} risks you can see.</p>}
     </section>
   );
