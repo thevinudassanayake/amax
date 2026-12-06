@@ -1,0 +1,10 @@
+{
+  "change": "207-insights-signals-and-demand",
+  "phase": "build",
+  "branch": "specclaw/207-insights-signals-and-demand",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-06T16:49:27Z"},
+    "tasks": {"status":"done","at":"2026-12-06T16:49:46Z"},
+    "build": {"status":"in-progress","at":"2026-12-06T16:50:25Z"}
+  }
+}
