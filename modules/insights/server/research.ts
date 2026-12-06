@@ -31,10 +31,11 @@ export function cardFor(skill: string, fit: number, reads: Read[], before: numbe
   const last = before.at(-1) ?? 0, change = last > 0 ? Math.round(((total - last) / last) * 100) : null, history = [...before, total].slice(-HISTORY);
   const chip = change === null ? "New this week" : change >= 10 ? `Demand ↑ ${change}%` : change <= -10 ? `Demand ↓ ${-change}%` : "Demand steady";
   const sources: InsightSource[] = hits.map((h) => ({ label: `${h.source.name} (public)`, evidenceRef: h.source.page }));
-  const words = change === null ? `${total} mentions in public listings this week` : change >= 10 ? `demand up ${change}% in public listings` : change <= -10 ? `demand down ${-change}% in public listings` : "demand steady in public listings";
+  const mention = `${total} ${total === 1 ? "mention" : "mentions"}`;
+  const words = change === null ? `${mention} in public listings this week` : change >= 10 ? `demand up ${change}% in public listings` : change <= -10 ? `demand down ${-change}% in public listings` : "demand steady in public listings";
   return { kind: "opportunity", key: `research:${skill}`, title: `${skill}: ${words}`,
     body: `${fit} ${fit === 1 ? "person on the bench has" : "people on the bench have"} ${skill}. Mentioned in ${total} of ${items} public items read.`, confidence: total >= 5 ? "medium" : "low", asOf: today,
-    data: { chip, tone: change !== null && change <= -10 ? "warn" : "good", fit, foot: `${total} mentions in public listings this week`, action: "Draft offering", mentions: total, history, ...(history.length > 1 ? { spark: history } : {}) }, sources };
+    data: { chip, tone: change !== null && change <= -10 ? "warn" : "good", fit, foot: `${mention} in public listings this week`, action: "Draft offering", mentions: total, history, ...(history.length > 1 ? { spark: history } : {}) }, sources };
 }
 
 async function benchSkills(tenantId: string, viewer: Parameters<typeof monthOutlook>[1], today: string) {
