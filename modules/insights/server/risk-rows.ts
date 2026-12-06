@@ -10,6 +10,7 @@ import { moduleOn } from "./health-scope";
 import { commercialRisk } from "./risk-commercial";
 import { deliveryRisk } from "./risk-delivery";
 import { projectRisk } from "./risk-people";
+import { withTrend } from "./risk-trend";
 import { recordInsight, type InsightInput } from "./write";
 
 export type Rows = { saved: string[]; unknown: string[] };
@@ -22,8 +23,9 @@ async function save(tenantId: string, p: ProjectRef, row: InsightInput | null) {
   return [row.key!];
 }
 
-async function earlier(db: Db, tenantId: string, key: string, today: string) {
-  const [r] = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->>'percent' as percent from insights.insight where key = ${key} and as_of < ${today}::date order by as_of desc, recorded_at desc limit 1`));
+async function earlier(db: Db, tenantId: string, key: string, today: string, field?: string) {
+  const has = field ? sql`and jsonb_exists(data, ${field})` : sql``;
+  const [r] = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->>'percent' as percent from insights.insight where key = ${key} and as_of < ${today}::date ${has} order by as_of desc, recorded_at desc limit 1`));
   return r?.percent == null ? null : Number(r.percent);
 }
 
@@ -44,7 +46,8 @@ export async function commercialRows(db: Db, tenantId: string, projects: Project
     if (!byManager.has(p.managerUserId!)) { const reader = await host().viewerFor(tenantId, p.managerUserId!); byManager.set(p.managerUserId!, { reader, contracts: reader ? await withTenant(db, tenantId, (tx) => listContractRefs(tx, reader)) : [] }); }
     const { reader, contracts } = byManager.get(p.managerUserId!)!;
     if (!reader || !can(reader, "finance:read", { legalEntityId: p.legalEntityId })) { out.unknown.push(`risk:commercial:${p.key}`); continue; }
-    out.saved.push(...(await save(tenantId, p, commercialRisk(p, contracts.filter((c) => c.projectId === p.id), today, schedules.find((x) => x.id === p.id)))));
+    const row = commercialRisk(p, contracts.filter((c) => c.projectId === p.id), today, schedules.find((x) => x.id === p.id));
+    out.saved.push(...(await save(tenantId, p, withTrend(row, await earlier(db, tenantId, `risk:commercial:${p.key}`, today, "elapsed")))));
   }
   return out;
 }
@@ -57,7 +60,8 @@ export async function peopleRows(db: Db, tenantId: string, projects: ProjectRef[
     const sched = schedules.find((x) => x.id === p.id);
     if (!sched) { out.unknown.push(`risk:people:${p.key}`); continue; }
     const goLive = sched.goLiveDate;
-    out.saved.push(...(await save(tenantId, p, await withTenant(db, tenantId, (tx) => projectRisk(tx, v, p, today, goLive)))));
+    const row = await withTenant(db, tenantId, (tx) => projectRisk(tx, v, p, today, goLive));
+    out.saved.push(...(await save(tenantId, p, withTrend(row, await earlier(db, tenantId, `risk:people:${p.key}`, today)))));
   }
   return out;
 }
