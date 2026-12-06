@@ -32,6 +32,9 @@ describe.skipIf(!hasDb)("208 internet research (Postgres)", () => {
     const first = await cards();
     expect(first.length).toBeGreaterThan(0);
     expect(first.every((c) => c.data.chip === "New this week" && c.data.fit === fit(c.key!.slice(9)))).toBe(true);
+    await researchMarket(T, world(2).fetcher);
+    expect((await cards()).map((c) => c.data.history)).toEqual(first.map(() => [6]));
+    await db.t.owner`update insights.settings set today = '2026-10-23'`;
     await researchMarket(T, world(4).fetcher);
     const second = await cards();
     expect(second.map((c) => [c.data.chip, c.data.spark])).toEqual(second.map(() => ["Demand ↑ 100%", [6, 12]]));

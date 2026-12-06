@@ -6,7 +6,7 @@ import { monthOutlook } from "@amax/allocations/contracts";
 import { JOBS, type InsightSource } from "../contracts";
 import { shiftMonth } from "./days";
 import { moduleOn } from "./health-scope";
-import { settingsOf } from "./read";
+import { asDay, settingsOf } from "./read";
 import { itemsOf, mentions, SOURCES, type Source } from "./research-sources";
 import { recordInsight, type InsightInput } from "./write";
 
@@ -56,8 +56,9 @@ export async function researchMarket(tenantId: string, fetcher: Fetcher = fetch 
   const ctx = contextFor.job(tenantId, JOBS.research, `user:${briefingFor}`);
   let n = 0;
   for (const [skill, fit] of await benchSkills(tenantId, viewer, today)) {
-    const [prior] = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->'history' as history from insights.insight where key = ${`research:${skill}`} and superseded_at is null order by recorded_at desc limit 1`));
-    const card = cardFor(skill, fit, reads, Array.isArray(prior?.history) ? (prior.history as number[]) : [], today);
+    const [prior] = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->'history' as history, as_of from insights.insight where key = ${`research:${skill}`} and superseded_at is null order by recorded_at desc limit 1`));
+    const runs = Array.isArray(prior?.history) ? (prior.history as number[]) : [];
+    const card = cardFor(skill, fit, reads, prior && asDay(prior.as_of) === today ? runs.slice(0, -1) : runs, today);
     if (card) { await recordInsight(ctx, card); n++; }
   }
   return { summary: `${n} card${n === 1 ? "" : "s"} from ${reads.length} public source${reads.length === 1 ? "" : "s"}${failed.length ? `; skipped: ${failed.join(", ")}` : ""}` };
