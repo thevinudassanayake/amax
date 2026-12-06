@@ -41,6 +41,7 @@ export async function listOpportunityRefs(tx: Tx, opts: { open?: boolean } = {})
 }
 
 export { dealsClosing, type ClosingDeal } from "./server/closing";
+export { createdPerQuarter } from "./server/created";
 
 export async function getOpportunityRef(tx: Tx, idOrNumber: string): Promise<OpportunityRef | null> {
   const n = /^PS-(\d+)$/.exec(idOrNumber)?.[1];

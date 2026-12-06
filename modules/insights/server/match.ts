@@ -5,7 +5,7 @@ import { host } from "@amax/agents/run";
 import { personMonthTotals } from "@amax/allocations/contracts";
 import { listEmploymentPeriods, listPeople } from "@amax/hr/contracts";
 import { certificationsOf } from "@amax/learning/contracts";
-import { listOpportunityRefs } from "@amax/presales/contracts";
+import { createdPerQuarter, listOpportunityRefs } from "@amax/presales/contracts";
 import { JOBS, type InsightSource } from "../contracts";
 import { monthName, shiftMonth } from "./days";
 import { moduleOn } from "./health-scope";
@@ -33,12 +33,16 @@ export async function benchMatch(tx: Tx, v: Viewer, month: string, today: string
   const learning = await moduleOn(tx, "learning", "learning.certification");
   const certs = learning ? count((await Promise.all(free.map((id) => certificationsOf(tx, id)))).flat().filter((c) => !c.expiresOn || c.expiresOn >= today).map((c) => c.name)) : [];
   const open = canEver(v, "presales:read") ? await listOpportunityRefs(tx, { open: true }) : [];
+  const quarters = canEver(v, "presales:read") ? await createdPerQuarter(tx, today) : [];
+  const [latest, before] = [quarters.slice(4).reduce((a, b) => a + b, 0), quarters.slice(0, 4).reduce((a, b) => a + b, 0)];
+  const change = before > 0 ? Math.round(((latest - before) / before) * 100) : 0;
+  const demand = !quarters.length ? "" : change >= 10 ? `New deals up ${change}% on a year ago` : change <= -10 ? `New deals down ${-change}% on a year ago` : "New deals steady on a year ago";
   const fits = new Set((await listPeople(tx, v, { ids: free })).map((p) => p.legalEntityId));
-  const sources: InsightSource[] = [{ label: "allocations", evidenceRef: "/allocations" }, ...(certs.length ? [{ label: "certifications in Learning", evidenceRef: "/learning" }] : []), ...(open.length ? [{ label: "the presales board", evidenceRef: "/presales" }] : [])];
+  const sources: InsightSource[] = [{ label: "allocations", evidenceRef: "/allocations" }, ...(certs.length ? [{ label: "certifications in Learning", evidenceRef: "/learning" }] : []), ...(open.length || quarters.length ? [{ label: "the presales board (internal)", evidenceRef: "/presales" }] : [])];
   const body = [`${free.length} ${free.length === 1 ? "person has" : "people have"} nothing planned for all their time in ${monthName(month)}.`,
     certs.length ? `Certified in ${certs.slice(0, 3).map(([n, k]) => `${n} (${k})`).join(", ")}.` : "", open.length ? `Open deals that could use them: ${open.slice(0, 3).map((o) => `${o.client}, ${o.title}`).join("; ")}.` : ""].filter(Boolean).join(" ");
   return { kind: "opportunity", key: `bench:${month}`, title: `Bench in ${monthName(month)}: match ${free.length} to the pipeline`, body, confidence: open.length ? "medium" : "low", asOf: today, scope: fits.size === 1 ? [...fits][0] : null,
-    data: { chip: `Bench in ${monthName(month, "short")}`, tone: "warn", fit: free.length, foot: `${open.length} open deal${open.length === 1 ? "" : "s"}`, action: "Match to pipeline" }, sources };
+    data: { chip: `Bench in ${monthName(month, "short")}`, tone: "warn", fit: free.length, foot: [`${open.length} open deal${open.length === 1 ? "" : "s"}`, demand].filter(Boolean).join(" · "), action: "Match to pipeline", ...(quarters.length ? { spark: quarters } : {}) }, sources };
 }
 
 export async function matchSkills(tenantId: string) {
