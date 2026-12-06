@@ -36,7 +36,7 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
   it("AC2 the risk scan and skills match read allocations, leave, time, hr, learning and presales through contracts as a person, and record what they find with its sources", async () => {
     const db = use();
     expect(await scanRisks(T)).toEqual({ summary: "3 projects at risk" });
-    expect(await matchSkills(T)).toEqual({ summary: "1 match" });
+    expect(await matchSkills(T)).toEqual({ summary: "4 matches" });
     const r = await db.call<Insights>("maya", "get_insights", {});
     const people = r.risks.filter((x) => x.recordedBy.startsWith("job:insights.risk-scan for user:") && x.data.tab === "people");
     expect(r.risks.filter((x) => x.data.tab === "delivery").map((x) => [x.title, x.data.percent, x.data.action])).toHaveLength(3);

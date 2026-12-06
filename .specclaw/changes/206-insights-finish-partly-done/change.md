@@ -32,7 +32,7 @@ Under the Projects at risk title, one line says what the open tab adds. Commerci
 - [x] `T3` — Commercial and People rows show a trend from the previous run (AC-2)
   Files: modules/insights/server/risk-commercial.ts, modules/insights/server/risk-people.ts, modules/insights/server/risk-rows.ts, modules/insights/ui/RiskCommercial.tsx, modules/insights/ui/RiskPeople.tsx, modules/insights/tests/risk-trend.test.ts
   Depends: T2
-- [ ] `T4` — Opportunities follow the 90 days / 12 months switch (AC-1)
+- [x] `T4` — Opportunities follow the 90 days / 12 months switch (AC-1)
   Files: modules/insights/server/match.ts, modules/insights/tests/opportunity-window.test.ts
 - [ ] `T5` — Briefing points saved in order of impact and urgency (AC-4)
   Files: modules/insights/server/agents.ts, modules/insights/tests/briefing-order.test.ts

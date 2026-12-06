@@ -47,9 +47,10 @@ export async function matchSkills(tenantId: string) {
   const v = briefingFor ? await host().viewerFor(tenantId, briefingFor) : null;
   if (!v || !(await withTenant(db, tenantId, (tx) => moduleOn(tx, "allocations", "allocations.allocation")))) return { summary: "Skipped: no allocations to match" };
   let n = 0;
-  for (const month of [1, 2, 3].map((i) => shiftMonth(today.slice(0, 7), i))) {
+  for (const ahead of Array.from({ length: 12 }, (_, i) => i + 1)) {
+    const month = shiftMonth(today.slice(0, 7), ahead);
     const match = await withTenant(db, tenantId, (tx) => benchMatch(tx, v, month, today));
-    if (match) { await recordInsight(contextFor.job(tenantId, JOBS.skillsMatch, `user:${briefingFor}`), match); n++; }
+    if (match) { await recordInsight(contextFor.job(tenantId, JOBS.skillsMatch, `user:${briefingFor}`), { ...match, horizon: ahead <= 3 ? "90d" : "12m" }); n++; }
   }
   return { summary: n ? `${n} match${n === 1 ? "" : "es"}` : "No one rolls off" };
 }
