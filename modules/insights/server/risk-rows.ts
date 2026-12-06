@@ -37,14 +37,14 @@ export async function deliveryRows(db: Db, tenantId: string, projects: ProjectRe
   return out;
 }
 
-export async function commercialRows(db: Db, tenantId: string, projects: ProjectRef[], today: string): Promise<Rows | null> {
+export async function commercialRows(db: Db, tenantId: string, projects: ProjectRef[], today: string, schedules: ProjectSchedule[]): Promise<Rows | null> {
   if (!(await withTenant(db, tenantId, (tx) => moduleOn(tx, "finance", "finance.contract")))) return null;
   const out: Rows = { saved: [], unknown: [] }, byManager = new Map<string, { reader: Viewer | null; contracts: ContractRef[] }>();
   for (const p of projects) {
     if (!byManager.has(p.managerUserId!)) { const reader = await host().viewerFor(tenantId, p.managerUserId!); byManager.set(p.managerUserId!, { reader, contracts: reader ? await withTenant(db, tenantId, (tx) => listContractRefs(tx, reader)) : [] }); }
     const { reader, contracts } = byManager.get(p.managerUserId!)!;
     if (!reader || !can(reader, "finance:read", { legalEntityId: p.legalEntityId })) { out.unknown.push(`risk:commercial:${p.key}`); continue; }
-    out.saved.push(...(await save(tenantId, p, commercialRisk(p, contracts.filter((c) => c.projectId === p.id), today))));
+    out.saved.push(...(await save(tenantId, p, commercialRisk(p, contracts.filter((c) => c.projectId === p.id), today, schedules.find((x) => x.id === p.id)))));
   }
   return out;
 }

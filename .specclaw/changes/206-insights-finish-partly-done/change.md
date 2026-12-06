@@ -26,7 +26,7 @@ Under the Projects at risk title, one line says what the open tab adds. Commerci
 
 - [x] `T1` — Each Projects at risk tab says what it adds (AC-5)
   Files: modules/insights/ui/Risks.tsx, modules/insights/tests/risk-caption.test.ts
-- [ ] `T2` — Commercial rows show a risk percentage with High, Medium or Low, highest first (AC-3)
+- [x] `T2` — Commercial rows show a risk percentage with High, Medium or Low, highest first (AC-3)
   Files: modules/insights/server/risk-commercial.ts, modules/insights/server/risk-rows.ts, modules/insights/server/risk.ts, modules/insights/ui/RiskCommercial.tsx, modules/insights/tests/commercial-risk.test.ts
   Depends: T1
 - [ ] `T3` — Commercial and People rows show a trend from the previous run (AC-2)

@@ -14,7 +14,7 @@ export async function scanRisks(tenantId: string) {
     const reader = await host().viewerFor(tenantId, p.managerUserId!);
     return reader ? withTenant(db, tenantId, (tx) => listProjectSchedules(tx, reader, [p.id])) : [];
   }))).flat();
-  const ran = [["delivery", await deliveryRows(db, tenantId, projects, today, schedules)], ["commercial", await commercialRows(db, tenantId, projects, today)], ["people", await peopleRows(db, tenantId, projects, today, schedules)]] as const;
+  const ran = [["delivery", await deliveryRows(db, tenantId, projects, today, schedules)], ["commercial", await commercialRows(db, tenantId, projects, today, schedules)], ["people", await peopleRows(db, tenantId, projects, today, schedules)]] as const;
   const shown = new Set<string>();
   for (const [tab, rows] of ran) {
     if (!rows) { await retireRisks(asJob(tenantId), { tab, kept: [], stale: [] }); continue; }
