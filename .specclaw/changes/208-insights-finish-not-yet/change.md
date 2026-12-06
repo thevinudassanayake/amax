@@ -50,6 +50,6 @@ Each Projects at risk row gets a "Suggestion" button that opens a panel under th
   Depends: T3
 - [x] `T5` — A weekly research job records internet demand cards for bench skills (AC-5, AC-7)
   Files: modules/insights/server/research.ts, modules/insights/server/research-sources.ts, modules/insights/contracts.ts, modules/insights/workflows.ts, modules/insights/tests/research.test.ts
-- [ ] `T6` — Research cards link their public sources and keep internal evidence labelled (AC-6)
-  Files: modules/insights/server/research.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/research-sources.test.ts
+- [x] `T6` — Research cards link their public sources and keep internal evidence labelled (AC-6)
+  Files: modules/insights/ui/Opportunities.tsx, modules/insights/tests/opportunity-order.test.ts, modules/insights/tests/research-sources.test.ts
   Depends: T5
