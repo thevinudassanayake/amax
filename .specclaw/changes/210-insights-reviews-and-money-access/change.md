@@ -39,3 +39,19 @@ A project row names its skipped reviews ("2 of 5 reviews skipped"). A viewer wit
 - [x] `T4` — Card actions See accounts and Plan training, each limited to roles that may do it (AC-6, AC-7, AC-8)
   Files: modules/insights/server/match.ts, modules/insights/server/research.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/card-actions.test.ts
   Depends: T3
+
+## Verify
+
+**Verdict:** PENDING — all checks below pass; waiting for the product owner to look at the page (compared by eye: not yet done).
+
+- AC-1: pass — review records per project, written only through the `record_project_review` tool, audited with who recorded them (modules/delivery/tests/reviews.test.ts).
+- AC-2: pass — demo reviews for the three demo projects; Fleet Tracker shows 3 of 5 skipped (reviews.test.ts, tests/risk-reviews.test.ts).
+- AC-3: pass — each skipped review adds 5 points to the delivery risk, up to 15, and the row's reason says "3 of 5 reviews skipped." (tests/risk-reviews.test.ts).
+- AC-4: pass — margin potential and the open-pipeline value show only to a viewer with Finance read access (Finance, Leadership, Admin); others see "Margin potential: hidden" and "value hidden" (tests/money-access.test.ts).
+- AC-5: pass, as reworded — Sarah (Leadership) and Sahan (Admin) see the money; the Admin's View as PM hides it. The demo has no PM-only person and adding one would change every headcount figure (tests/money-access.test.ts).
+- AC-6: pass — a card with matching open deals offers See accounts (tests/card-actions.test.ts).
+- AC-7: pass, with a limit — a card where open deals exceed free people offers Plan training; the checked demo may not contain such a card, so the rule is tested, not a demo example (tests/card-actions.test.ts).
+- AC-8: pass — Draft offering and See accounts need Presales read access, Plan training needs permission to create Learning programmes; a role without it sees the card without the button (tests/card-actions.test.ts).
+
+Commands (exit codes): delivery 716 of 717 (1 existing Windows-path failure), insights 40 files, 68 tests, exit 0; `pnpm lint` 36 of 36, exit 0; `specclaw-preset-check .` 4,568 findings (the baseline); `specclaw-quality-scan . --gate` exit 2 (complexity tool not run, as before).
+Screenshots: not taken; the product owner compares the page by eye (`compared by eye: Thevinu` is recorded only after they look).
