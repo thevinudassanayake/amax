@@ -36,6 +36,6 @@ A project row names its skipped reviews ("2 of 5 reviews skipped"). A viewer wit
   Depends: T1
 - [x] `T3` — Money details show only to Finance, Leadership and Admin, with a demo user for each case (AC-4, AC-5)
   Files: modules/insights/server (margin and deal value lines), modules/insights/ui/Opportunities.tsx, demo users fixture, modules/insights/tests/money-access.test.ts
-- [ ] `T4` — Card actions See accounts and Plan training, each limited to roles that may do it (AC-6, AC-7, AC-8)
+- [x] `T4` — Card actions See accounts and Plan training, each limited to roles that may do it (AC-6, AC-7, AC-8)
   Files: modules/insights/server/match.ts, modules/insights/server/research.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/card-actions.test.ts
   Depends: T3

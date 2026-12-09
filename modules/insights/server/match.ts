@@ -52,7 +52,7 @@ export async function benchMatch(tx: Tx, v: Viewer, month: string, today: string
   const body = [`${free.length} free in ${monthName(month)} (less planned than the month before): ${bySkill.map(([k, n]) => `${n} ${k}`).join(", ")}.`,
     certs.length ? `Certified in ${certs.slice(0, 3).map(([n, k]) => `${n} (${k})`).join(", ")}.` : "", needing.length ? `Open deals that need these skills: ${needing.slice(0, dealsShown).map(({ deal: o, skills: k }) => `${o.client}, ${o.title} (${k.join(", ")})`).join("; ")}.` : ""].filter(Boolean).join(" ");
   return { kind: "opportunity", key: `bench:${month}`, title: `Bench in ${monthName(month)}: match ${free.length} to the pipeline`, body, confidence: needing.length ? "medium" : "low", asOf: today, scope: fits.size === 1 ? [...fits][0] : null,
-    data: { chip: `Bench in ${monthName(month, "short")}`, tone: "warn", fit: free.length, foot: [`${needing.length} open deal${needing.length === 1 ? "" : "s"} need these skills`, marginFoot(needing.map((n) => n.deal), marginLimits), demand].filter(Boolean).join(" · "), action: "Match to pipeline", ...(quarters.length ? { spark: quarters } : {}) }, sources };
+    data: { chip: `Bench in ${monthName(month, "short")}`, tone: "warn", fit: free.length, foot: [`${needing.length} open deal${needing.length === 1 ? "" : "s"} need these skills`, marginFoot(needing.map((n) => n.deal), marginLimits), demand].filter(Boolean).join(" · "), action: "Match to pipeline", deals: needing.length, ...(quarters.length ? { spark: quarters } : {}) }, sources };
 }
 
 export async function matchSkills(tenantId: string) {

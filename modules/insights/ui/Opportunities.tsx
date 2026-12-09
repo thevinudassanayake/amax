@@ -32,7 +32,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
         <div className="opp">
           {byDemandThenFit(items).map((o) => {
             const spark = Array.isArray(o.data.spark) ? (o.data.spark as number[]) : [];
-            const action = String(o.data.action ?? "Discuss");
+            const actions = Array.isArray(o.data.actions) ? (o.data.actions as string[]) : [String(o.data.action ?? "Discuss")];
             return (
               <article key={o.id} className="tcard pinnable" aria-label={o.title}>
                 <div className="row"><span className={`chip ${o.data.tone === "warn" ? "warn" : "good"}`}>{String(o.data.chip ?? "Opportunity")}</span><span className="muted small">{peopleIn(o, horizon)} people fit</span></div>
@@ -40,7 +40,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
                 <small className="muted">{o.body}</small>
                 <Src sources={labelled(o.sources)} confidence={o.confidence} asOf={o.asOf} />
                 {spark.length > 1 && <><Spark values={spark} /><span className="sr">Demand trend: {spark.join(", ")}</span></>}
-                <div className="foot"><span>{String(o.data.foot ?? "")}</span><AskButton label={action} name={`${action}: ${o.title}`} prompt={`${action} for ${o.title}: `} pin={insightPin(o)} /></div>
+                <div className="foot"><span>{String(o.data.foot ?? "")}</span><span className="acts">{actions.map((action) => <AskButton key={action} label={action} name={`${action}: ${o.title}`} prompt={`${action} for ${o.title}: `} pin={insightPin(o)} />)}</span></div>
                 <PinButton pin={insightPin(o)} />
               </article>
             );
