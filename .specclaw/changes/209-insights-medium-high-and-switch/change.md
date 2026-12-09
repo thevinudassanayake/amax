@@ -55,7 +55,7 @@ Each Projects at risk tab shows three rows, none Low. Bench cards say how many f
 - [x] `T6` — Bench cards show free people by skill, honest wording and the deals that need them; typed cards are gone and empty cards are hidden with a reason (AC-6, AC-7, AC-10)
   Files: modules/insights/server/match.ts, modules/insights/server/agents.ts, modules/insights/fixtures/data.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/bench-skills.test.ts
   Depends: T5
-- [ ] `T7` — Each card shows a margin potential word from deal value, ordered by demand then fit, with eight chart points (AC-13)
+- [x] `T7` — Each card shows a margin potential word from deal value, ordered by demand then fit, with eight chart points (AC-13)
   Files: modules/insights/server/margin.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/margin-word.test.ts
   Depends: T6
 - [ ] `T8` — Demo data gives each risk tab a mix and gives Allocations and Presales enough skills and deals (AC-2, AC-11)

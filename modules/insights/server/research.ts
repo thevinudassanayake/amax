@@ -3,11 +3,15 @@ import { withTenant } from "@amax/db";
 import { contextFor, getRuntime } from "@amax/core/server";
 import { host } from "@amax/agents/run";
 import { monthOutlook } from "@amax/allocations/contracts";
+import { canEver } from "@amax/auth";
+import { listOpportunityRefs } from "@amax/presales/contracts";
 import { JOBS, type InsightSource } from "../contracts";
 import { shiftMonth } from "./days";
 import { moduleOn } from "./health-scope";
 import { asDay, settingsOf } from "./read";
 import { itemsOf, mentions, type Source } from "./research-sources";
+import { dealsNeeding } from "./deal-skills";
+import { marginFoot } from "./margin";
 import { opportunitySettings } from "./opportunity-settings";
 import { recordInsight, type InsightInput } from "./write";
 
@@ -27,7 +31,7 @@ async function readSource(source: Source, fetcher: Fetcher): Promise<Read | null
 
 type Fit = { near: number; all: number };
 
-export function cardFor(skill: string, fit: Fit, reads: Read[], before: number[], today: string, terms?: Record<string, string[]>): InsightInput | null {
+export function cardFor(skill: string, fit: Fit, reads: Read[], before: number[], today: string, terms?: Record<string, string[]>, margin = "Margin potential: Low"): InsightInput | null {
   const hits = reads.map((r) => ({ source: r.source, n: mentions(r.items, skill, terms) })).filter((h) => h.n > 0);
   const total = hits.reduce((n, h) => n + h.n, 0), items = reads.reduce((n, r) => n + r.items.length, 0);
   if (!total) return null;
@@ -38,7 +42,7 @@ export function cardFor(skill: string, fit: Fit, reads: Read[], before: number[]
   const words = change === null ? `${mention} in public listings this week` : change >= 10 ? `demand up ${change}% in public listings` : change <= -10 ? `demand down ${-change}% in public listings` : "demand steady in public listings";
   return { kind: "opportunity", key: `research:${skill}`, title: `${skill}: ${words}`,
     body: `${skill} was mentioned in ${total} of ${items} public items read.`, confidence: total >= 5 ? "medium" : "low", asOf: today,
-    data: { chip, tone: change !== null && change <= -10 ? "warn" : "good", fit: fit.all, fits: { "90d": fit.near, "12m": fit.all }, foot: `${mention} in public listings this week`, action: "Draft offering", mentions: total, history, ...(history.length > 1 ? { spark: history } : {}) }, sources };
+    data: { chip, tone: change !== null && change <= -10 ? "warn" : "good", fit: fit.all, fits: { "90d": fit.near, "12m": fit.all }, foot: `${mention} in public listings this week · ${margin}`, action: "Draft offering", mentions: total, history, ...(history.length > 1 ? { spark: history } : {}) }, sources };
 }
 
 async function benchSkills(tenantId: string, viewer: Parameters<typeof monthOutlook>[1], today: string) {
@@ -62,12 +66,13 @@ export async function researchMarket(tenantId: string, fetcher: Fetcher = fetch 
   const cfg = await withTenant(db, tenantId, opportunitySettings), SOURCES = cfg.sources;
   const reads = (await Promise.all(SOURCES.map((s) => readSource(s, fetcher)))).filter((r): r is Read => r !== null);
   const failed = SOURCES.filter((s) => !reads.some((r) => r.source === s)).map((s) => s.name);
+  const open = canEver(viewer, "presales:read") ? await withTenant(db, tenantId, (tx) => listOpportunityRefs(tx, { open: true })) : [];
   const ctx = contextFor.job(tenantId, JOBS.research, `user:${briefingFor}`);
   let n = 0;
   for (const [skill, fit] of await benchSkills(tenantId, viewer, today)) {
     const [prior] = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->'history' as history, as_of from insights.insight where key = ${`research:${skill}`} and superseded_at is null order by recorded_at desc limit 1`));
     const runs = Array.isArray(prior?.history) ? (prior.history as number[]) : [];
-    const card = cardFor(skill, fit, reads, prior && asDay(prior.as_of) === today ? runs.slice(0, -1) : runs, today, cfg.terms);
+    const card = cardFor(skill, fit, reads, prior && asDay(prior.as_of) === today ? runs.slice(0, -1) : runs, today, cfg.terms, marginFoot(dealsNeeding(open, [skill], cfg.terms).map((d) => d.deal), cfg.marginLimits));
     if (card) { await recordInsight(ctx, card); n++; }
   }
   return { summary: `${n} card${n === 1 ? "" : "s"} from ${reads.length} public source${reads.length === 1 ? "" : "s"}${failed.length ? `; skipped: ${failed.join(", ")}` : ""}` };
