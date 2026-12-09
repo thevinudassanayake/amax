@@ -10,8 +10,6 @@ const risk = (tab: string, key: string, title: string, percent: number, trend: s
   ({ kind: "risk", key: `risk:${tab}:${key}`, title, body, confidence, asOf: "2026-10-12", data: { tab, percent, trend, due, action, project: key }, sources, by: RISKS, lk: true, ...(tab === "people" ? { needs: "hr:read" } : {}) });
 const trend = (rank: number, verdict: string, title: string, body: string, confidence: "high" | "medium" | "low", asOf: string, sources: [string, string][], horizon: "90d" | "12m" = "90d"): Seed =>
   ({ kind: "trend", key: `trend:${title}`, title, body, confidence, asOf, horizon, rank, data: { verdict }, sources, by: MARKET });
-const opportunity = (title: string, body: string, data: Record<string, unknown>, confidence: "high" | "medium" | "low", asOf: string, sources: [string, string][]): Seed =>
-  ({ kind: "opportunity", key: `opportunity:${title}`, title, body, data, confidence, asOf, sources, by: MATCH });
 
 export const INSIGHTS: Seed[] = [
   { kind: "briefing", title: "Fleet Tracker is drifting", body: "Velocity is down 32% for 3 sprints, the UAT rollback reopened 2 proposals, and the client hasn't joined the last 2 reviews.",
@@ -25,12 +23,6 @@ export const INSIGHTS: Seed[] = [
     sources: [["allocations", "/allocations"], ["the presales board", "/presales/o/PS-0142"]] },
   risk("people", "HRI", "HR Insights", 40, "worse", "Retainer", "Ayesha Rahman is planned at 120% in December", "high", [["allocations", "/allocations"]], "Review"),
   risk("people", "CON", "Contoso Portal", 26, "steady", "v2.5.0 due Nov 28", "Nimal Silva has asked for leave Oct 27–30, the week before v2.5.0", "medium", [["leave requests", "/leave"], ["allocations", "/allocations"]], "Review"),
-  opportunity("Agentic modernisation of legacy .NET", "Azure AI, .NET 9, MCP. Your delivery record: 6 projects.",
-    { chip: "Demand ↑ 38%", tone: "good", fit: 14, spark: [12, 14, 15, 19, 22, 26, 31, 38], foot: "Margin potential: high", action: "Draft offering" }, "medium", "2026-10-12", [["27 RFP debriefs in amax", "/presales"], ["31 public reviews", REVIEWS]]),
-  opportunity("Data platforms on Microsoft Fabric", "Fabric, Power BI, Synapse. Fabrikam phase 2 is in discovery.",
-    { chip: "Demand ↑ 21%", tone: "good", fit: 9, spark: [20, 22, 21, 24, 27, 29, 30, 33], foot: "Margin potential: medium", action: "See accounts" }, "medium", "2026-10-12", [["14 client conversations logged in amax", "/presales/o/PS-0139"]]),
-  opportunity("AI governance and ISO 42001 readiness", "Regulated clients are asking. You already run ISO 27001.",
-    { chip: "Skills gap", tone: "warn", fit: 2, spark: [5, 6, 8, 9, 12, 15, 19, 24], foot: "Needs: 1 hire + training", action: "Plan training" }, "low", "2026-10-09", [["5 client emails", "/inbox-agent"], ["2 RFPs in amax", "/presales"]]),
   { kind: "talent", key: "talent:ai-skills", title: "People with AI skills", body: "44 people hold AI skills, up from 12 in January.", confidence: "medium", asOf: "2026-10-12",
     data: { series: [12, 14, 17, 19, 24, 28, 31, 35, 39, 44] }, by: MATCH, sources: [["the skills matrix", "/learning"]] },
   { kind: "talent", key: "talent:promotions", title: "Promoted this year", body: "23 people were promoted this year, 13% of people.", confidence: "high", asOf: "2026-10-12",

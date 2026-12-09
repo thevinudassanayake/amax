@@ -28,7 +28,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
   return (
     <section className="card pinnable" aria-labelledby="opp-title">
       <div className="card-head"><h2 id="opp-title">Opportunities from your skills</h2><span className="muted small">Your people&apos;s skills matched with market demand</span><PinButton pin={viewPin("Opportunities from your skills", horizon)} /></div>
-      {!items.length ? <p className="empty-line">No opportunities yet. The skills-to-opportunity match runs every Monday.</p> : (
+      {!items.length ? <p className="empty-line">No opportunity cards this week. A Bench card needs people with less planned than the month before; a market card needs one of your free skills mentioned in public listings. Neither was found. The match runs every Monday.</p> : (
         <div className="opp">
           {byDemandThenFit(items).map((o) => {
             const spark = Array.isArray(o.data.spark) ? (o.data.spark as number[]) : [];

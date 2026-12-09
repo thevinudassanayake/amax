@@ -1,13 +1,14 @@
-import { opportunitySettings } from "./opportunity-settings";
 import { withTenant, type Tx } from "@amax/db";
 import { canEver, type Viewer } from "@amax/auth";
 import { contextFor, getRuntime } from "@amax/core/server";
 import { host } from "@amax/agents/run";
-import { personMonthTotals } from "@amax/allocations/contracts";
+import { monthOutlook, personMonthTotals } from "@amax/allocations/contracts";
 import { listEmploymentPeriods, listPeople } from "@amax/hr/contracts";
 import { certificationsOf } from "@amax/learning/contracts";
 import { createdPerQuarter, listOpportunityRefs } from "@amax/presales/contracts";
 import { JOBS, type InsightSource } from "../contracts";
+import { dealsNeeding } from "./deal-skills";
+import { opportunitySettings } from "./opportunity-settings";
 import { monthName, shiftMonth } from "./days";
 import { moduleOn } from "./health-scope";
 import { settingsOf } from "./read";
@@ -34,7 +35,11 @@ export async function benchMatch(tx: Tx, v: Viewer, month: string, today: string
   if (!free.length) return null;
   const learning = await moduleOn(tx, "learning", "learning.certification");
   const certs = learning ? count((await Promise.all(free.map((id) => certificationsOf(tx, id)))).flat().filter((c) => !c.expiresOn || c.expiresOn >= today).map((c) => c.name)) : [];
-  const { dealsShown } = await opportunitySettings(tx);
+  const { dealsShown, terms } = await opportunitySettings(tx);
+  const [outlook] = await monthOutlook(tx, v, [`${month}-01`], new Date(`${today}T12:00:00Z`));
+  const skillOf = new Map(outlook.bench.map((b) => [b.personId, b.skill]));
+  const bySkill = count(free.map((id) => skillOf.get(id) ?? "no skill recorded"));
+  const skills = bySkill.map(([k]) => k);
   const open = canEver(v, "presales:read") ? await listOpportunityRefs(tx, { open: true }) : [];
   const quarters = canEver(v, "presales:read") ? await createdPerQuarter(tx, today) : [];
   const [latest, before] = [quarters.slice(4).reduce((a, b) => a + b, 0), quarters.slice(0, 4).reduce((a, b) => a + b, 0)];
@@ -42,10 +47,11 @@ export async function benchMatch(tx: Tx, v: Viewer, month: string, today: string
   const demand = !quarters.length ? "" : change >= 10 ? `New deals up ${change}% on a year ago` : change <= -10 ? `New deals down ${-change}% on a year ago` : "New deals steady on a year ago";
   const fits = new Set((await listPeople(tx, v, { ids: free })).map((p) => p.legalEntityId));
   const sources: InsightSource[] = [{ label: "allocations", evidenceRef: "/allocations" }, ...(certs.length ? [{ label: "certifications in Learning", evidenceRef: "/learning" }] : []), ...(open.length || quarters.length ? [{ label: "the presales board (internal)", evidenceRef: "/presales" }] : [])];
-  const body = [`${free.length} ${free.length === 1 ? "person has" : "people have"} nothing planned for all their time in ${monthName(month)}.`,
-    certs.length ? `Certified in ${certs.slice(0, 3).map(([n, k]) => `${n} (${k})`).join(", ")}.` : "", open.length ? `Open deals that could use them: ${open.slice(0, dealsShown).map((o) => `${o.client}, ${o.title}`).join("; ")}.` : ""].filter(Boolean).join(" ");
-  return { kind: "opportunity", key: `bench:${month}`, title: `Bench in ${monthName(month)}: match ${free.length} to the pipeline`, body, confidence: open.length ? "medium" : "low", asOf: today, scope: fits.size === 1 ? [...fits][0] : null,
-    data: { chip: `Bench in ${monthName(month, "short")}`, tone: "warn", fit: free.length, foot: [`${open.length} open deal${open.length === 1 ? "" : "s"}`, demand].filter(Boolean).join(" · "), action: "Match to pipeline", ...(quarters.length ? { spark: quarters } : {}) }, sources };
+  const needing = canEver(v, "presales:read") ? dealsNeeding(open, skills, terms) : [];
+  const body = [`${free.length} free in ${monthName(month)} (less planned than the month before): ${bySkill.map(([k, n]) => `${n} ${k}`).join(", ")}.`,
+    certs.length ? `Certified in ${certs.slice(0, 3).map(([n, k]) => `${n} (${k})`).join(", ")}.` : "", needing.length ? `Open deals that need these skills: ${needing.slice(0, dealsShown).map(({ deal: o, skills: k }) => `${o.client}, ${o.title} (${k.join(", ")})`).join("; ")}.` : ""].filter(Boolean).join(" ");
+  return { kind: "opportunity", key: `bench:${month}`, title: `Bench in ${monthName(month)}: match ${free.length} to the pipeline`, body, confidence: needing.length ? "medium" : "low", asOf: today, scope: fits.size === 1 ? [...fits][0] : null,
+    data: { chip: `Bench in ${monthName(month, "short")}`, tone: "warn", fit: free.length, foot: [`${needing.length} open deal${needing.length === 1 ? "" : "s"} need these skills`, demand].filter(Boolean).join(" · "), action: "Match to pipeline", ...(quarters.length ? { spark: quarters } : {}) }, sources };
 }
 
 export async function matchSkills(tenantId: string) {
