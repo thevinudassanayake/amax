@@ -38,7 +38,7 @@ Each Projects at risk tab shows three rows, none Low. Bench cards say how many f
 
 ## Tasks
 
-- [ ] `T1` — Projects at risk lists only Medium and High rows, once per project, with an empty-tab message (AC-1, AC-3)
+- [x] `T1` — Projects at risk lists only Medium and High rows, once per project, with an empty-tab message (AC-1, AC-3)
   Files: modules/insights/ui/Risks.tsx, modules/insights/tests/risk-medium-high.test.ts
 - [ ] `T2` — Every Opportunities card counts people for the chosen window and the 12 months view shows each month's Bench card (AC-4, AC-5)
   Files: modules/insights/server/match.ts, modules/insights/server/research.ts, modules/insights/server/views.ts, modules/insights/server/store.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/opportunity-window.test.ts
