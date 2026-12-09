@@ -1,0 +1,10 @@
+{
+  "change": "209-insights-medium-high-and-switch",
+  "phase": "build",
+  "branch": "specclaw/209-insights-medium-high-and-switch",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-09T07:21:58Z"},
+    "tasks": {"status":"done","at":"2026-12-09T07:22:03Z"},
+    "build": {"status":"in-progress","at":"2026-12-09T07:22:34Z"}
+  }
+}
