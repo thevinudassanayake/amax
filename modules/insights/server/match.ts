@@ -20,6 +20,7 @@ const count = (xs: string[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0)
 /** People whose booking drops from the month before and leaves them under their FTE. */
 async function rollingOff(tx: Tx, v: Viewer, month: string) {
   const { rows } = await personMonthTotals(tx, v, { from: `${shiftMonth(month, -1)}-01`, to: `${month}-01` });
+  if (!rows.some((r) => r.month === `${month}-01`)) return [];
   const total = (id: string, m: string) => rows.find((r) => r.personId === id && r.month === `${m}-01`)?.percent ?? 0;
   const ids = [...new Set(rows.filter((r) => r.month === `${shiftMonth(month, -1)}-01`).map((r) => r.personId))];
   const periods = await listEmploymentPeriods(tx, v, ids);

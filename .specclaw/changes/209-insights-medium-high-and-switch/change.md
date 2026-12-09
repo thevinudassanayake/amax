@@ -43,7 +43,7 @@ Each Projects at risk tab shows three rows, none Low. Bench cards say how many f
 - [x] `T2` — Every Opportunities card counts people for the chosen window and the 12 months view shows each month's Bench card (AC-4, AC-5)
   Files: modules/insights/server/match.ts, modules/insights/server/research.ts, modules/insights/server/views.ts, modules/insights/server/store.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/opportunity-window.test.ts
   Depends: T1
-- [ ] `T3` — Bench counts match Allocations and the April figure is explained (AC-8)
+- [x] `T3` — Bench counts match Allocations and the April figure is explained (AC-8)
   Files: modules/insights/server/match.ts, modules/insights/tests/bench-count.test.ts
   Depends: T2
 - [ ] `T4` — Skills, match words, internet sources and limits are company settings changed through chat (AC-9)
