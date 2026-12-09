@@ -3,7 +3,7 @@ import { withTenant, type Db } from "@amax/db";
 import { contextFor } from "@amax/core/server";
 import { host } from "@amax/agents/run";
 import { listContractRefs, type ContractRef } from "@amax/finance/contracts";
-import type { ProjectRef, ProjectSchedule } from "@amax/delivery/contracts";
+import type { ProjectRef, ProjectReviews, ProjectSchedule } from "@amax/delivery/contracts";
 import { JOBS } from "../contracts";
 import { can, type Viewer } from "@amax/auth";
 import { moduleOn } from "./health-scope";
@@ -30,12 +30,12 @@ async function earlier(db: Db, tenantId: string, key: string, today: string, fie
   return r?.percent == null ? null : Number(r.percent);
 }
 
-export async function deliveryRows(db: Db, tenantId: string, projects: ProjectRef[], today: string, schedules: ProjectSchedule[]): Promise<Rows> {
+export async function deliveryRows(db: Db, tenantId: string, projects: ProjectRef[], today: string, schedules: ProjectSchedule[], reviews: ProjectReviews[] = []): Promise<Rows> {
   const out: Rows = { saved: [], unknown: [] };
   for (const p of projects) {
     const sched = schedules.find((x) => x.id === p.id);
     if (!sched) { out.unknown.push(`risk:delivery:${p.key}`); continue; }
-    if (sched) out.saved.push(...(await save(tenantId, p, deliveryRisk(p, sched, today, await earlier(db, tenantId, `risk:delivery:${p.key}`, today)))));
+    if (sched) out.saved.push(...(await save(tenantId, p, deliveryRisk(p, sched, today, await earlier(db, tenantId, `risk:delivery:${p.key}`, today), reviews.find((r) => r.projectId === p.id)))));
   }
   return out;
 }

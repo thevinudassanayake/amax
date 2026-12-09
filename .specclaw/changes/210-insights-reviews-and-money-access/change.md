@@ -31,7 +31,7 @@ A project row names its skipped reviews ("2 of 5 reviews skipped"). A viewer wit
 
 - [x] `T1` — Review records per project, written only through amax's tools, with demo records (AC-1, AC-2)
   Files: modules/delivery/db/migrations (review table), modules/delivery/server (record_review service), modules/delivery/mcp.ts, modules/delivery/contracts.ts, modules/delivery/fixtures/index.ts, modules/delivery/tests/reviews.test.ts
-- [ ] `T2` — Skipped reviews count as a delivery risk signal and the row's reason names them (AC-3)
+- [x] `T2` — Skipped reviews count as a delivery risk signal and the row's reason names them (AC-3)
   Files: modules/insights/server/risk-delivery.ts, modules/insights/tests/risk-reviews.test.ts
   Depends: T1
 - [ ] `T3` — Money details show only to Finance, Leadership and Admin, with a demo user for each case (AC-4, AC-5)

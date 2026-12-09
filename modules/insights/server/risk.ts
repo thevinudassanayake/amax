@@ -1,7 +1,8 @@
 import { withTenant } from "@amax/db";
 import { getRuntime } from "@amax/core/server";
 import { host } from "@amax/agents/run";
-import { listProjectRefs, listProjectSchedules } from "@amax/delivery/contracts";
+import { listProjectRefs, listProjectReviews, listProjectSchedules } from "@amax/delivery/contracts";
+import { addDays } from "./days";
 import { settingsOf } from "./read";
 import { asJob, commercialRows, deliveryRows, peopleRows } from "./risk-rows";
 import { retireRisks } from "./write";
@@ -14,7 +15,11 @@ export async function scanRisks(tenantId: string) {
     const reader = await host().viewerFor(tenantId, p.managerUserId!);
     return reader ? withTenant(db, tenantId, (tx) => listProjectSchedules(tx, reader, [p.id])) : [];
   }))).flat();
-  const ran = [["delivery", await deliveryRows(db, tenantId, projects, today, schedules)], ["commercial", await commercialRows(db, tenantId, projects, today, schedules)], ["people", await peopleRows(db, tenantId, projects, today, schedules)]] as const;
+  const reviews = (await Promise.all(projects.map(async (p) => {
+    const reader = await host().viewerFor(tenantId, p.managerUserId!);
+    return reader ? withTenant(db, tenantId, (tx) => listProjectReviews(tx, reader, [p.id], addDays(today, -60), today)) : [];
+  }))).flat();
+  const ran = [["delivery", await deliveryRows(db, tenantId, projects, today, schedules, reviews)], ["commercial", await commercialRows(db, tenantId, projects, today, schedules)], ["people", await peopleRows(db, tenantId, projects, today, schedules)]] as const;
   const shown = new Set<string>();
   for (const [tab, rows] of ran) {
     if (!rows) { await retireRisks(asJob(tenantId), { tab, kept: [], stale: [] }); continue; }
