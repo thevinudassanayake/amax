@@ -46,7 +46,7 @@ Each Projects at risk tab shows three rows, none Low. Bench cards say how many f
 - [x] `T3` — Bench counts match Allocations and the April figure is explained (AC-8)
   Files: modules/insights/server/match.ts, modules/insights/tests/bench-count.test.ts
   Depends: T2
-- [ ] `T4` — Skills, match words, internet sources and limits are company settings changed through chat (AC-9)
+- [x] `T4` — Skills, match words, internet sources and limits are company settings changed through chat (AC-9)
   Files: modules/insights/db/migrations/0003_opportunity_settings.sql, modules/insights/server/opportunity-settings.ts, modules/insights/server/research-sources.ts, modules/insights/mcp.ts, modules/insights/tests/opportunity-settings.test.ts
   Depends: T2
 - [ ] `T5` — Each open deal gets its skill from its service text and the settings (AC-12)

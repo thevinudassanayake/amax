@@ -7,7 +7,8 @@ import { JOBS, type InsightSource } from "../contracts";
 import { shiftMonth } from "./days";
 import { moduleOn } from "./health-scope";
 import { asDay, settingsOf } from "./read";
-import { itemsOf, mentions, SOURCES, type Source } from "./research-sources";
+import { itemsOf, mentions, type Source } from "./research-sources";
+import { opportunitySettings } from "./opportunity-settings";
 import { recordInsight, type InsightInput } from "./write";
 
 export type Fetcher = (url: string, init: { signal: AbortSignal; headers: Record<string, string> }) => Promise<{ ok: boolean; text: () => Promise<string> }>;
@@ -26,8 +27,8 @@ async function readSource(source: Source, fetcher: Fetcher): Promise<Read | null
 
 type Fit = { near: number; all: number };
 
-export function cardFor(skill: string, fit: Fit, reads: Read[], before: number[], today: string): InsightInput | null {
-  const hits = reads.map((r) => ({ source: r.source, n: mentions(r.items, skill) })).filter((h) => h.n > 0);
+export function cardFor(skill: string, fit: Fit, reads: Read[], before: number[], today: string, terms?: Record<string, string[]>): InsightInput | null {
+  const hits = reads.map((r) => ({ source: r.source, n: mentions(r.items, skill, terms) })).filter((h) => h.n > 0);
   const total = hits.reduce((n, h) => n + h.n, 0), items = reads.reduce((n, r) => n + r.items.length, 0);
   if (!total) return null;
   const last = before.at(-1) ?? 0, change = last > 0 ? Math.round(((total - last) / last) * 100) : null, history = [...before, total].slice(-HISTORY);
@@ -58,6 +59,7 @@ export async function researchMarket(tenantId: string, fetcher: Fetcher = fetch 
   const { today, briefingFor } = await withTenant(db, tenantId, settingsOf);
   const viewer = briefingFor ? await host().viewerFor(tenantId, briefingFor) : null;
   if (!viewer || !(await withTenant(db, tenantId, (tx) => moduleOn(tx, "allocations", "allocations.allocation")))) return { summary: "Skipped: no bench to match" };
+  const cfg = await withTenant(db, tenantId, opportunitySettings), SOURCES = cfg.sources;
   const reads = (await Promise.all(SOURCES.map((s) => readSource(s, fetcher)))).filter((r): r is Read => r !== null);
   const failed = SOURCES.filter((s) => !reads.some((r) => r.source === s)).map((s) => s.name);
   const ctx = contextFor.job(tenantId, JOBS.research, `user:${briefingFor}`);
@@ -65,7 +67,7 @@ export async function researchMarket(tenantId: string, fetcher: Fetcher = fetch 
   for (const [skill, fit] of await benchSkills(tenantId, viewer, today)) {
     const [prior] = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->'history' as history, as_of from insights.insight where key = ${`research:${skill}`} and superseded_at is null order by recorded_at desc limit 1`));
     const runs = Array.isArray(prior?.history) ? (prior.history as number[]) : [];
-    const card = cardFor(skill, fit, reads, prior && asDay(prior.as_of) === today ? runs.slice(0, -1) : runs, today);
+    const card = cardFor(skill, fit, reads, prior && asDay(prior.as_of) === today ? runs.slice(0, -1) : runs, today, cfg.terms);
     if (card) { await recordInsight(ctx, card); n++; }
   }
   return { summary: `${n} card${n === 1 ? "" : "s"} from ${reads.length} public source${reads.length === 1 ? "" : "s"}${failed.length ? `; skipped: ${failed.join(", ")}` : ""}` };

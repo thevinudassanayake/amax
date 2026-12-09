@@ -6,7 +6,7 @@ export const SOURCES: Source[] = [
   { name: "TechCrunch", url: "https://feeds.feedburner.com/TechCrunch/", page: "https://techcrunch.com", kind: "rss" },
 ];
 
-const TERMS: Record<string, string[]> = {
+export const TERMS: Record<string, string[]> = {
   ".NET": [".net", "asp.net", "c#", "dotnet"], React: ["react", "next.js"], QA: ["qa engineer", "test automation", "quality assurance"],
   Data: ["data engineer", "data analyst", "data scientist", "analytics"], Mobile: ["ios", "android", "flutter", "react native", "mobile developer"],
   Delivery: ["project manager", "scrum master", "delivery manager"],
@@ -14,8 +14,8 @@ const TERMS: Record<string, string[]> = {
 
 const escaped = (term: string) => term.replace(/\W/g, (c) => `\\${c}`);
 
-export function mentions(items: string[], skill: string) {
-  const terms = TERMS[skill] ?? [skill.toLowerCase()];
+export function mentions(items: string[], skill: string, words: Record<string, string[]> = TERMS) {
+  const terms = words[skill] ?? [skill.toLowerCase()];
   const found = new RegExp(`(^|[^a-z0-9])(${terms.map(escaped).join("|")})($|[^a-z0-9])`, "i");
   return items.filter((item) => found.test(item)).length;
 }

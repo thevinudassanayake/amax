@@ -1,0 +1,39 @@
+import { sql } from "drizzle-orm";
+import { z } from "zod";
+import type { Tx } from "@amax/db";
+import { defineService } from "@amax/core/server";
+import { ADMIN } from "./read";
+import { SOURCES, TERMS, type Source } from "./research-sources";
+
+export const DEALS_SHOWN = 3;
+
+export type OpportunitySettings = { sources: Source[]; terms: Record<string, string[]>; dealsShown: number };
+
+const SourceSchema = z.object({
+  name: z.string().min(1).max(100), url: z.string().regex(/^https:\/\/\S+$/, "use an https address"),
+  page: z.string().regex(/^https:\/\/\S+$/, "use an https address"), kind: z.enum(["json", "rss"]),
+});
+
+export const OpportunityInput = z.object({
+  sources: z.array(SourceSchema).max(12).optional().describe("The public internet sources the weekly research reads"),
+  terms: z.record(z.string().min(1).max(60), z.array(z.string().min(1).max(60)).min(1).max(20)).optional()
+    .describe("For each skill, the words that count as a mention of it, like .NET: [\".net\", \"c#\"]"),
+  dealsShown: z.number().int().min(1).max(10).optional().describe("How many open deals a Bench card names"),
+});
+
+export async function opportunitySettings(tx: Tx): Promise<OpportunitySettings> {
+  const [s] = await tx.execute(sql`select opportunity from insights.settings`);
+  const o = (s?.opportunity ?? {}) as Partial<OpportunitySettings>;
+  return { sources: o.sources ?? SOURCES, terms: o.terms ?? TERMS, dealsShown: o.dealsShown ?? DEALS_SHOWN };
+}
+
+export const setOpportunitySettings = defineService({
+  name: "insights.settings.opportunity", action: ADMIN, resource: "insights.settings", input: OpportunityInput,
+  async run(tx, a, ctx) {
+    const [prior] = await tx.execute(sql`select opportunity from insights.settings`);
+    const next = { ...((prior?.opportunity ?? {}) as object), ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)) };
+    await tx.execute(sql`insert into insights.settings (tenant_id, opportunity) values (${ctx.tenantId}, ${JSON.stringify(next)}::jsonb)
+      on conflict (tenant_id) do update set opportunity = excluded.opportunity`);
+    return { result: { changed: Object.keys(a).filter((k) => a[k as keyof typeof a] !== undefined) }, resourceId: ctx.tenantId, before: prior?.opportunity ?? null, after: next };
+  },
+});

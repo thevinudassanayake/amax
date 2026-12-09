@@ -8,6 +8,7 @@ import { boardPackCsv } from "./server/csv";
 import { recurringJobs } from "./server/jobs";
 import { ctxFor, read, READ } from "./server/read";
 import { DecisionInput, decideRisk } from "./server/decide";
+import { OpportunityInput, setOpportunitySettings } from "./server/opportunity-settings";
 import { insightById } from "./server/store";
 import { getInsights } from "./server/views";
 import { dismissInsight, recordInsight, setBriefingReader } from "./server/write";
@@ -44,4 +45,6 @@ export const mcpTools: McpToolDef[] = [
     } }),
   tool({ scope: "write", permission: "insights:admin", name: "set_briefing_reader", description: "Choose the person the weekly strategy briefing is written for. It reads only the insights they may see.",
     input: setBriefingReader.spec.input, service: setBriefingReader, run: (v, a, s) => setBriefingReader(ctxFor(v, s), a) }),
+  tool({ scope: "write", permission: "insights:admin", name: "set_opportunity_settings", description: "Change what the Opportunities tab uses: the public internet sources it reads, the words that count as a mention of each skill, and how many open deals a Bench card names. Leave a field out to keep it as it is.",
+    input: OpportunityInput, service: setOpportunitySettings, run: (v, a, s) => setOpportunitySettings(ctxFor(v, s), a) }),
 ];
