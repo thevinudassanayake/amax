@@ -24,7 +24,9 @@ async function readSource(source: Source, fetcher: Fetcher): Promise<Read | null
   }
 }
 
-export function cardFor(skill: string, fit: number, reads: Read[], before: number[], today: string): InsightInput | null {
+type Fit = { near: number; all: number };
+
+export function cardFor(skill: string, fit: Fit, reads: Read[], before: number[], today: string): InsightInput | null {
   const hits = reads.map((r) => ({ source: r.source, n: mentions(r.items, skill) })).filter((h) => h.n > 0);
   const total = hits.reduce((n, h) => n + h.n, 0), items = reads.reduce((n, r) => n + r.items.length, 0);
   if (!total) return null;
@@ -34,16 +36,21 @@ export function cardFor(skill: string, fit: number, reads: Read[], before: numbe
   const mention = `${total} ${total === 1 ? "mention" : "mentions"}`;
   const words = change === null ? `${mention} in public listings this week` : change >= 10 ? `demand up ${change}% in public listings` : change <= -10 ? `demand down ${-change}% in public listings` : "demand steady in public listings";
   return { kind: "opportunity", key: `research:${skill}`, title: `${skill}: ${words}`,
-    body: `${fit} ${fit === 1 ? "person on the bench has" : "people on the bench have"} ${skill}. Mentioned in ${total} of ${items} public items read.`, confidence: total >= 5 ? "medium" : "low", asOf: today,
-    data: { chip, tone: change !== null && change <= -10 ? "warn" : "good", fit, foot: `${mention} in public listings this week`, action: "Draft offering", mentions: total, history, ...(history.length > 1 ? { spark: history } : {}) }, sources };
+    body: `${skill} was mentioned in ${total} of ${items} public items read.`, confidence: total >= 5 ? "medium" : "low", asOf: today,
+    data: { chip, tone: change !== null && change <= -10 ? "warn" : "good", fit: fit.all, fits: { "90d": fit.near, "12m": fit.all }, foot: `${mention} in public listings this week`, action: "Draft offering", mentions: total, history, ...(history.length > 1 ? { spark: history } : {}) }, sources };
 }
 
 async function benchSkills(tenantId: string, viewer: Parameters<typeof monthOutlook>[1], today: string) {
   const months = Array.from({ length: 12 }, (_, i) => i).map((i) => `${shiftMonth(today.slice(0, 7), i)}-01`);
   const outlook = await withTenant(getRuntime().db, tenantId, (tx) => monthOutlook(tx, viewer, months, new Date(`${today}T12:00:00Z`)));
-  const people = new Map<string, Set<string>>();
-  for (const b of outlook.flatMap((m) => m.bench)) people.set(b.skill, (people.get(b.skill) ?? new Set()).add(b.personId));
-  return [...people].map(([skill, ids]) => [skill, ids.size] as const);
+  const people = new Map<string, { near: Set<string>; all: Set<string> }>();
+  outlook.forEach((m, i) => m.bench.forEach((b) => {
+    const seen = people.get(b.skill) ?? { near: new Set<string>(), all: new Set<string>() };
+    seen.all.add(b.personId);
+    if (i < 3) seen.near.add(b.personId);
+    people.set(b.skill, seen);
+  }));
+  return [...people].map(([skill, seen]) => [skill, { near: seen.near.size, all: seen.all.size }] as const);
 }
 
 export async function researchMarket(tenantId: string, fetcher: Fetcher = fetch as unknown as Fetcher) {

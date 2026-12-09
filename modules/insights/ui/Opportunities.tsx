@@ -22,6 +22,8 @@ export const byDemandThenFit = (items: InsightRef[]) => [...items].sort((a, b) =
 
 const labelled = (sources: InsightSource[]) => sources.map((s) => (s.evidenceRef.startsWith("/") && !/\((internal|public)\)/.test(s.label) ? { ...s, label: `${s.label} (internal)` } : s));
 
+const peopleIn = (o: InsightRef, horizon: string) => Number((o.data.fits as Record<string, number> | undefined)?.[horizon] ?? o.data.fit ?? 0);
+
 export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon: string }) {
   return (
     <section className="card pinnable" aria-labelledby="opp-title">
@@ -33,7 +35,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
             const action = String(o.data.action ?? "Discuss");
             return (
               <article key={o.id} className="tcard pinnable" aria-label={o.title}>
-                <div className="row"><span className={`chip ${o.data.tone === "warn" ? "warn" : "good"}`}>{String(o.data.chip ?? "Opportunity")}</span><span className="muted small">{String(o.data.fit ?? 0)} people fit</span></div>
+                <div className="row"><span className={`chip ${o.data.tone === "warn" ? "warn" : "good"}`}>{String(o.data.chip ?? "Opportunity")}</span><span className="muted small">{peopleIn(o, horizon)} people fit</span></div>
                 <p>{o.title}</p>
                 <small className="muted">{o.body}</small>
                 <Src sources={labelled(o.sources)} confidence={o.confidence} asOf={o.asOf} />
