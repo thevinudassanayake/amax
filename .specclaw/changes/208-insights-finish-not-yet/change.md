@@ -53,3 +53,19 @@ Each Projects at risk row gets a "Suggestion" button that opens a panel under th
 - [x] `T6` — Research cards link their public sources and keep internal evidence labelled (AC-6)
   Files: modules/insights/ui/Opportunities.tsx, modules/insights/tests/opportunity-order.test.ts, modules/insights/tests/research-sources.test.ts
   Depends: T5
+
+## Verify
+
+**Verdict:** PASS
+
+- AC-1: pass — `risk-advice.test.ts`: every Delivery, Commercial and People row carries a Suggestion with the action, the reasons with figures and the expected effect; opening it changes nothing.
+- AC-2: pass — `risk-decision.test.ts` (Postgres): accept, change and dismiss are saved with who and when, the row shows "Accepted by <name> on <date>", and a later decision replaces the earlier one.
+- AC-3: pass — `briefing-events.test.ts`: the briefing is given releases, rollbacks, payments and invoices with a link to each record.
+- AC-4: pass — `briefing-refresh.test.ts`: a release, a rollback and a payment each start a refresh, at most once an hour.
+- AC-5: pass — `research.test.ts`: the weekly job counts the mentions of each bench skill's topics and records one card per skill with mentions, with the trend against the previous run; a second run on the same day replaces that day's count.
+- AC-6: pass — `research-sources.test.ts`: every research card names its public sources as links, labelled public; internal evidence stays labelled internal.
+- AC-7: pass — `research.test.ts`: only public pages are read, with a generic client name and no amax data; a failing or slow source is skipped and the job result names it.
+- Commands: Insights suite with Postgres up (29 files, 51 tests) exit 0; finance suite (7 files, 9 tests) exit 0; delivery suite 715 of 716 tests: the one failure is `releases.test.ts` "assignProposals is private to services.ts", a Windows path-separator assertion this change does not touch (and `sync-import.test.ts` hit a OneDrive file lock in the full run and passes 20 of 20 on its own); `pnpm lint` exit 0 (36 of 36 tasks, graph check ok); `specclaw-preset-check .` exit 1 on 4,568 findings that were already there (4,568 before and after); `specclaw-quality-scan .` gate not run, no complex functions found, 951 duplicated lines across the repo (2%).
+- Screenshots: mock at `.specclaw/mock/index.html#208-insights-finish-not-yet`; the live page at `/insights` was compared by eye: Thevinu (9 Dec 2026). Playwright cannot sign in here, so no automatic screenshot.
+- Size waiver: this branch sits on PR #139 (changes 116 to 204) and changes 205 to 207; this change itself is six tasks of small files.
+- Review: not run (costs tokens; asked first).
