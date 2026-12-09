@@ -3,8 +3,6 @@ import { contextFor } from "@amax/core/server";
 import { writeInsight, type InsightInput } from "../server/write";
 import { T } from "./db";
 
-// Sample cards for tests that check sources, scope and the board pack. They are written here, in the
-// tests, through the same writer the agents use; the demo data no longer types them in (209 AC-14).
 const LK = "11111111-1111-4111-8111-1111111111a1";
 const S = (label: string, evidenceRef: string) => ({ label, evidenceRef });
 const trend = (rank: number, verdict: string, title: string, confidence: "high" | "medium" | "low", asOf: string, horizon: "90d" | "12m" = "90d"): InsightInput =>
@@ -27,7 +25,6 @@ export const SAMPLES: (InsightInput & { by: string })[] = [
   { by: "insights.market", ...trend(5, "watch", "Sovereign AI hosting", "low", "2026-10-12", "12m") },
 ];
 
-/** Writes the sample cards the way the agent jobs do (no events), through the test database. */
 export async function writeSamples(db: { tx: <R>(fn: (tx: Tx) => Promise<R>) => Promise<R> }) {
   await db.tx(async (tx) => { for (const { by, ...i } of SAMPLES) await writeInsight(tx, contextFor.job(T, by), i); });
 }
