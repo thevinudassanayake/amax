@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { FixtureSeed } from "@amax/core";
 import type { Tx } from "@amax/db";
+import { seedReviews } from "./reviews";
 
 // Delivery data from fixtures.md: 3 projects; 37 proposals in flight (6 proposed, 4 planned,
 // 18 building, 9 verified) and 5 released this month; the Contoso board; four active releases and
@@ -177,4 +178,5 @@ export const deliveryFixtures: FixtureSeed = async ({ tx, tenantId, shared }) =>
     const week = new Date(Date.UTC(2026, 7, 24 + i * 7)).toISOString().slice(0, 10);
     await tx.execute(sql`insert into delivery.weekly_stat (tenant_id, project_id, week, planned, done) values (${tenantId}, null, ${week}, ${WEEKLY.planned[i]}, ${WEEKLY.done[i]}) on conflict do nothing`);
   }
+  await seedReviews(tx, tenantId, ids);
 };

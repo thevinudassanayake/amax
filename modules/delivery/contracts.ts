@@ -121,6 +121,7 @@ export async function listProjectRefs(tx: Tx): Promise<ProjectRef[]> {
 }
 
 export { listProjectSchedules, type ProjectSchedule } from "./server/schedule";
+export { listProjectReviews, type ProjectReviews } from "./server/reviews";
 export { recentDeployments, type DeploymentEvent } from "./server/recent";
 
 export async function getProjectRef(tx: Tx, keyOrId: string): Promise<ProjectRef | null> {
