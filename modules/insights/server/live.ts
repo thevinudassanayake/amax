@@ -41,7 +41,7 @@ export async function certifications(tx: Tx, ids: string[], today: string): Prom
 }
 
 /** The open pipeline and the share of closed deals won, when the viewer may see presales. */
-export async function pipeline(tx: Tx, v: Viewer): Promise<Figure<{ open: string; weighted: string; count: number; won: number; lost: number }>> {
+export async function pipeline(tx: Tx, v: Viewer): Promise<Figure<{ open: string | null; weighted: string | null; count: number; won: number; lost: number }>> {
   if (!canEver(v, "presales:read")) return null;
   const [totals, opps] = [await pipelineTotals(tx), await listOpportunityRefs(tx)];
   return {

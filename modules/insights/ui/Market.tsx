@@ -26,7 +26,7 @@ export function Market({ m, horizon }: { m: Insights["market"]; horizon: string 
         ))}
       </>}
       {live && (
-        <p className="live pinnable">Open pipeline {usd(live.value.open)} across {live.value.count} deals ({usd(live.value.weighted)} weighted); {live.value.won} of {live.value.won + live.value.lost} closed deals won.
+        <p className="live pinnable">Open pipeline {live.value.open === null || live.value.weighted === null ? `across ${live.value.count} deals (value hidden);` : `${usd(live.value.open)} across ${live.value.count} deals (${usd(live.value.weighted)} weighted);`} {live.value.won} of {live.value.won + live.value.lost} closed deals won.
           <Src sources={live.sources} /><PinButton pin={viewPin("Open pipeline", horizon)} /></p>
       )}
     </section>

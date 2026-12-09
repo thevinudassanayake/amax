@@ -11,10 +11,10 @@ const sched = { id: "p1", key: "FLT", goLiveDate: "2026-10-23", sprintStart: "20
 describe("210 AC3 skipped reviews", () => {
   it("AC3 each skipped review adds to the delivery risk, up to a limit, and the reason names them", () => {
     const none = deliveryRisk(p, sched, "2026-10-16", null)!, some = deliveryRisk(p, sched, "2026-10-16", null, { held: 5, skipped: 2 })!;
-    expect(Number(some.data.percent) - Number(none.data.percent)).toBe(10);
+    expect(Number(some.data!.percent) - Number(none.data!.percent)).toBe(10);
     expect(some.body).toContain("2 of 5 reviews skipped.");
-    expect(some.sources.map((s) => s.label)).toContain("project reviews");
-    expect(deliveryRisk(p, sched, "2026-10-16", null, { held: 9, skipped: 9 })!.data.percent).toBe(87);
+    expect(some.sources!.map((s) => s.label)).toContain("project reviews");
+    expect(deliveryRisk(p, sched, "2026-10-16", null, { held: 9, skipped: 9 })!.data!.percent).toBe(87);
     expect(none.body).not.toContain("reviews skipped");
   });
 });
