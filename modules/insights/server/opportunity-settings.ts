@@ -31,9 +31,10 @@ export const setOpportunitySettings = defineService({
   name: "insights.settings.opportunity", action: ADMIN, resource: "insights.settings", input: OpportunityInput,
   async run(tx, a, ctx) {
     const [prior] = await tx.execute(sql`select opportunity from insights.settings`);
-    const next = { ...((prior?.opportunity ?? {}) as object), ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)) };
+    const before = (prior?.opportunity ?? null) as Record<string, unknown> | null;
+    const next: Record<string, unknown> = { ...(before ?? {}), ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)) };
     await tx.execute(sql`insert into insights.settings (tenant_id, opportunity) values (${ctx.tenantId}, ${JSON.stringify(next)}::jsonb)
       on conflict (tenant_id) do update set opportunity = excluded.opportunity`);
-    return { result: { changed: Object.keys(a).filter((k) => a[k as keyof typeof a] !== undefined) }, resourceId: ctx.tenantId, before: prior?.opportunity ?? null, after: next };
+    return { result: { changed: Object.keys(a).filter((k) => a[k as keyof typeof a] !== undefined) }, resourceId: ctx.tenantId, before, after: next };
   },
 });

@@ -12,7 +12,7 @@ export type Health = "green" | "amber" | "red";
 
 export type OpportunityRef = {
   id: string; number: string; title: string; client: string; stage: Stage; winChance: number;
-  value: Money; valueUsd: Money; health: Health; projectId: string | null; projectKey: string | null;
+  value: Money; valueUsd: Money; health: Health; projectId: string | null; projectKey: string | null; service: string | null;
 };
 
 /** Every stage move and win-chance change; `reason` is set when it was lost. */
@@ -32,6 +32,7 @@ const toRef = (r: Record<string, unknown>): OpportunityRef => ({
   winChance: Number(r.win_chance), value: { amount: String(r.value_amount), currency: (r.value_currency as string).trim() },
   valueUsd: { amount: String(r.value_usd), currency: "USD" }, health: r.health as Health,
   projectId: (r.project_id as string | null) ?? null, projectKey: (r.project_key as string | null) ?? null,
+  service: (r.service as string | null) ?? null,
 });
 
 /** Opportunities in this tenant, newest first; `open` keeps only those still in play. */
