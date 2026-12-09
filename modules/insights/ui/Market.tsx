@@ -7,12 +7,13 @@ const usd = (amount: string) => `$${Math.round(Number(amount)).toLocaleString("e
 
 export function Market({ m, horizon }: { m: Insights["market"]; horizon: string }) {
   const p = m.position, w = m.win, live = m.pipeline;
+  const closed = live ? live.value.won + live.value.lost : 0, liveRate = live && closed > 0 ? Math.round((live.value.won / closed) * 100) : null;
   const peers = Array.isArray(p?.data.peers) ? (p!.data.peers as [string, number][]) : [];
   return (
     <section className="card pinnable" aria-labelledby="market-title">
       <div className="card-head"><h2 id="market-title">Market position</h2><PinButton pin={viewPin("Market position", horizon)} /></div>
       <div className="split three">
-        <Stat k="Win rate" value={w ? `${num(w.data.winRate)}%` : "–"} note={w ? <span className="up">↑ {num(w.data.delta)} pts</span> : <span className="muted small">No closed deals yet</span>} pin={w ? <PinButton pin={insightPin(w)} /> : <PinButton pin={viewPin("Win rate", horizon)} />} />
+        <Stat k="Win rate" value={w ? `${num(w.data.winRate)}%` : liveRate === null ? "–" : `${liveRate}%`} note={w ? <span className="up">↑ {num(w.data.delta)} pts</span> : <span className="muted small">{liveRate === null ? "No closed deals yet" : `${live!.value.won} of ${closed} closed deals won`}</span>} pin={w ? <PinButton pin={insightPin(w)} /> : <PinButton pin={viewPin("Win rate", horizon)} />} />
         <Stat k="Share of voice" value={p ? `${num(p.data.shareOfVoice)}%` : "–"} note={<span className="muted small">{p ? `rank ${num(p.data.rank)} of ${num(p.data.firms)}` : "Not measured yet"}</span>} pin={<PinButton pin={p ? insightPin(p) : viewPin("Share of voice", horizon)} />} />
         <Stat k="Review rating" value={p ? String(num(p.data.rating)) : "–"} note={<span className="muted small">{p ? `${num(p.data.reviews)} reviews` : "Not measured yet"}</span>} pin={<PinButton pin={p ? insightPin(p) : viewPin("Review rating", horizon)} />} />
       </div>
