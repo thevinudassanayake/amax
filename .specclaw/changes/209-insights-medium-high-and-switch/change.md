@@ -35,6 +35,7 @@ Each Projects at risk tab shows three rows, none Low. Bench cards say how many f
 11. **AC-11** The demo data in Allocations and Presales is extended (more people with skills, more open deals) so that Opportunities still shows a full set of real cards.
 12. **AC-12** Each open Presales deal gets its skill from amax itself, by matching the deal's service text against the skill words in the settings (AC-9), not by typing a skill on each deal. Opportunities then shows meaning: this skill is free in this window, these open deals need it, and the gap between the two. A deal that matches no skill is left out of the cards.
 13. **AC-13** Every Opportunities card shows a margin potential word (High, Medium or Low) worked out by amax from the total value of the open deals matched to that skill, with the limits kept in the settings (AC-9). The cards are ordered by demand then fit, and the chart shows eight points. This finishes SCRUM-30.
+14. **AC-14** (SCRUM-70, added by the product owner on 9 Dec 2026) The Briefing, Trend, Market and Talent cards are worked out by amax from its own records (Allocations, HR, Learning, Presales, Delivery), not typed in. Where amax has no data for one, the card is not shown.
 
 ## Tasks
 
@@ -58,6 +59,9 @@ Each Projects at risk tab shows three rows, none Low. Bench cards say how many f
 - [x] `T7` — Each card shows a margin potential word from deal value, ordered by demand then fit, with eight chart points (AC-13)
   Files: modules/insights/server/margin.ts, modules/insights/ui/Opportunities.tsx, modules/insights/tests/margin-word.test.ts
   Depends: T6
-- [ ] `T8` — Demo data gives each risk tab a mix and gives Allocations and Presales enough skills and deals (AC-2, AC-11)
+- [x] `T8` — Demo data gives each risk tab a mix and gives Allocations and Presales enough skills and deals (AC-2, AC-11)
   Files: demo fixtures of delivery, finance, hr, allocations and presales (found at build time), modules/insights/tests/demo-mix.test.ts
   Depends: T7
+- [x] `T9` — Briefing, Trend, Market and Talent cards come from amax records and the typed sample rows are gone (AC-14)
+  Files: modules/insights/fixtures/data.ts, modules/insights/server/ (new reads per card), modules/insights/tests/real-cards.test.ts
+  Depends: T8
