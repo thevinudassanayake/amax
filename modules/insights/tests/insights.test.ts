@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
 import type { Insights } from "../server/views";
 import { sharedDb, T } from "./db";
+import { writeSamples } from "./samples";
 
 const AU = "11111111-1111-4111-8111-1111111111a2";
 const SOURCE = { label: "the presales board", evidenceRef: "/presales" };
@@ -13,6 +14,7 @@ describe.skipIf(!hasDb)("insights (Postgres)", () => {
 
   it("AC1 every insight shown has a source linking to its evidence, a confidence and a date; one without a source is refused and never shown", async () => {
     const db = use();
+    await writeSamples(db);
     const r = await db.call<Insights>("maya", "get_insights", {});
     expect(r.briefing.map((b) => [b.title, b.confidence, b.asOf, b.sources.length])).toEqual([
       ["Fleet Tracker is drifting", "high", "2026-10-12", 3], ["You're ahead on agentic AI", "medium", "2026-10-12", 3], ["Bench risk in January", "medium", "2026-10-12", 2]]);

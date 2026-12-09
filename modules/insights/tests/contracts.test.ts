@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
 import manifest from "../module";
 import { currentInsights, EVENTS, JOBS, KINDS } from "../contracts";
+import { writeSamples } from "./samples";
 import { sharedDb } from "./db";
 
 describe("AC-4 contract shape", () => {
@@ -19,6 +20,7 @@ describe.skipIf(!hasDb)("AC-4 contract reads and payloads (Postgres)", () => {
 
   it("currentInsights reads as the viewer, each with its sources; events carry ids and counts, never the text", async () => {
     const db = use();
+    await writeSamples(db);
     const trends = await db.tx(async (tx) => currentInsights(tx, await db.as("maya"), { kind: "trend", horizon: "12m" }));
     expect(trends.map((t) => [t.title, t.sources.length])).toContainEqual(["Low-code app factories", 1]);
     await expect(db.tx(async (tx) => currentInsights(tx, await db.as("nimal")))).rejects.toThrow(/forbidden/);
