@@ -34,6 +34,7 @@ export const INVOICES: Inv[] = [
   { key: "FLT", on: "2026-09-15", amount: "18315", what: "September hours, 407 h", hours: "407", period: "2026-09", paidAfter: null },
   { key: "CON", on: "2026-09-22", amount: "16000", what: "v2.2.2 in Prod", milestone: 5, paidAfter: null },
   { key: "CON", on: "2026-10-01", amount: "26000", what: "v2.3.0 in Prod", milestone: 6, paidAfter: null },
+  { key: "CON", on: "2026-10-15", amount: "60000", what: "v2.4.0 in Prod", milestone: 7, paidAfter: 1 },
 ];
 export const FIRST_NUMBER = 898;
 

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { Tx } from "@amax/db";
 import { contextFor } from "@amax/core/server";
 import { writeInsight, type InsightInput } from "../server/write";
@@ -25,6 +26,8 @@ export const SAMPLES: (InsightInput & { by: string })[] = [
   { by: "insights.market", ...trend(5, "watch", "Sovereign AI hosting", "low", "2026-10-12", "12m") },
 ];
 
+const retireSeeded = (tx: Tx) => tx.execute(sql`update insights.insight set superseded_at = now() where kind = 'briefing' and superseded_at is null`);
+
 export async function writeSamples(db: { tx: <R>(fn: (tx: Tx) => Promise<R>) => Promise<R> }) {
-  await db.tx(async (tx) => { for (const { by, ...i } of SAMPLES) await writeInsight(tx, contextFor.job(T, by), i); });
+  await db.tx(async (tx) => { await retireSeeded(tx); for (const { by, ...i } of SAMPLES) await writeInsight(tx, contextFor.job(T, by), i); });
 }

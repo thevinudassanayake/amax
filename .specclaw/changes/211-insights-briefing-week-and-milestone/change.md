@@ -50,7 +50,7 @@ This week's briefing shows the week it covers (Mon Oct 12 to Sun Oct 18), the Co
   Depends: T2, T3
 - [x] `T5` — The two hand-typed risk rows leave the code and are retired in the demo database (AC-4)
   Files: modules/insights/fixtures/data.ts, modules/insights/fixtures/index.ts
-- [ ] `T6` — Demo data: Fleet Tracker v1.7.3 on Oct 13, Contoso Portal v2.4.0 in production Oct 15, its milestone invoiced Oct 15 and paid Oct 16 (AC-5)
+- [x] `T6` — Demo data: Fleet Tracker v1.7.3 on Oct 13, Contoso Portal v2.4.0 in production Oct 15, its milestone invoiced Oct 15 and paid Oct 16 (AC-5)
   Files: modules/delivery/fixtures/index.ts, modules/finance/fixtures/data.ts
 
 ## Verify

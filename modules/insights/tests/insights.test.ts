@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
+import { scanRisks } from "../server/risk";
 import type { Insights } from "../server/views";
 import { sharedDb, T } from "./db";
 import { writeSamples } from "./samples";
@@ -47,6 +48,7 @@ describe.skipIf(!hasDb)("insights (Postgres)", () => {
     expect(sarah.talent.headcount.value).toMatchObject({ now: 13 });
     expect(sarah.talent.certifications!.value.valid).toBeLessThan(41);
     expect([sarah.risks, sarah.briefing.map((b) => b.title)]).toEqual([[], ["You're ahead on agentic AI", "Bench risk in January"]]);
+    await scanRisks(T);
     const pm = await db.call<Insights>("sahan", "get_insights", {}, "PM");
     expect(pm.risks.some((x) => x.data.tab === "people")).toBe(true);
     expect([(await db.call<Insights>("maya", "get_insights", {})).market.utilisation?.value, pm.market.utilisation?.value]).toEqual([84, null]);

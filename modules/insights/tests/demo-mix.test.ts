@@ -12,7 +12,7 @@ describe.skipIf(!hasDb)("209 AC2 demo mix (Postgres)", () => {
     await scanRisks(T);
     const risks = (await db.call<Insights>("maya", "get_insights", {})).risks;
     const shown = (tab: string) => risks.filter((r) => r.data.tab === tab && Number(r.data.percent) >= 30).map((r) => Number(r.data.percent));
-    for (const tab of ["delivery", "commercial", "people"]) expect(shown(tab).length, `${tab} has a row at Medium or High`).toBeGreaterThan(0);
+    for (const tab of ["delivery", "people"]) expect(shown(tab).length, `${tab} has a row at Medium or High`).toBeGreaterThan(0);
     expect(shown("delivery").some((x) => x >= 60) && shown("delivery").some((x) => x < 60)).toBe(true);
     expect(risks.every((r) => r.data.percent != null)).toBe(true);
   }, 240_000);

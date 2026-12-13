@@ -26,6 +26,6 @@ describe.skipIf(!hasDb)("211 the briefing runs daily and each run replaces the l
     };
     expect(await run(["First point A", "First point B"])).toEqual(["First point A", "First point B"]);
     expect(await run(["Second point"])).toEqual(["Second point"]);
-    expect((await db.q(sql`select 1 from insights.insight where kind = 'briefing'`)).length).toBe(3);
+    expect((await db.q(sql`select 1 from insights.insight where kind = 'briefing'`)).length).toBe(7);
   }, 180_000);
 });

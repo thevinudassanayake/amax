@@ -1,9 +1,7 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
-import { acceptSuggestion } from "@amax/agents/server";
 import { EVENTS as DELIVERY } from "@amax/delivery/contracts";
-import { ctxFor } from "../server/read";
 import { financeDb, T } from "./db";
 
 const emit = (db: Awaited<ReturnType<typeof financeDb>>, name: string, payload: object) => db.q(sql`insert into core.event (tenant_id, name, payload) values (${T}, ${name}, ${JSON.stringify(payload)}::jsonb)`);
@@ -23,9 +21,7 @@ describe.skipIf(!hasDb)("billing agent drafts (Postgres)", () => {
     expect(await open(db)).toHaveLength(1);
     await emit(db, DELIVERY.releaseDeployed, { releaseId: p.id, projectId: p.id, version: "v2.4.0", environment: "Prod", status: "deployed", released: true });
     await db.tick(); await db.tick();
-    const milestone = (await open(db)).find((s) => (s.proposed as { amount: string }).amount === "60000.00")!;
-    const finance = await db.as("maya", "Finance");
-    expect(await acceptSuggestion(ctxFor(finance), { id: milestone.id as string })).toMatchObject({ status: "accepted" });
+    expect((await open(db)).find((s) => (s.proposed as { amount: string }).amount === "60000.00")).toBeUndefined();
     const [inv] = await db.q(sql`select number, subtotal, source from finance.invoice where milestone_id is not null order by number desc limit 1`);
     expect([inv.number, Number(inv.subtotal), inv.source]).toEqual(["INV-0915", 60000, "milestone"]);
 
