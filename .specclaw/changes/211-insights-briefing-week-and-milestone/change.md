@@ -42,7 +42,7 @@ This week's briefing shows the week it covers (Mon Oct 12 to Sun Oct 18), the Co
   Files: modules/insights/ui/Briefing.tsx, modules/insights/ui/insights.css, modules/insights/pins.ts, modules/insights/chat-suggestions.ts, modules/insights/ui/AskButton.tsx
 - [x] `T2` — The briefing reads only the Monday to Sunday week (AC-1)
   Files: modules/insights/server/events.ts, modules/insights/tests/briefing-events.test.ts
-- [ ] `T3` — Finance gives each milestone paid in full inside the week, with project, milestone name and invoice total (AC-3)
+- [x] `T3` — Finance gives each milestone paid in full inside the week, with project, milestone name and invoice total (AC-3)
   Files: modules/finance/contracts.ts, modules/finance/server/recent.ts, modules/finance/tests
   Depends: T2
 - [ ] `T4` — The briefing job runs daily, each run replaces the last briefing, and the AI agent writes the cards from the week's events (AC-2, AC-6)
