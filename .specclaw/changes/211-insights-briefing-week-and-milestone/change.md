@@ -40,7 +40,7 @@ This week's briefing shows the week it covers (Mon Oct 12 to Sun Oct 18), the Co
 
 - [x] `T1` — Weekly briefing block: new look, the one-line explanation and the + showing the point's own suggestion in chat (AC-7, AC-8, AC-9)
   Files: modules/insights/ui/Briefing.tsx, modules/insights/ui/insights.css, modules/insights/pins.ts, modules/insights/chat-suggestions.ts, modules/insights/ui/AskButton.tsx
-- [ ] `T2` — The briefing reads only the Monday to Sunday week (AC-1)
+- [x] `T2` — The briefing reads only the Monday to Sunday week (AC-1)
   Files: modules/insights/server/events.ts, modules/insights/tests/briefing-events.test.ts
 - [ ] `T3` — Finance gives each milestone paid in full inside the week, with project, milestone name and invoice total (AC-3)
   Files: modules/finance/contracts.ts, modules/finance/server/recent.ts, modules/finance/tests
