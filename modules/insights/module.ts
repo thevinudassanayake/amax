@@ -4,6 +4,7 @@ import { insightRules } from "./chat-rules";
 import { chatSuggestions } from "./chat-suggestions";
 import { EVENTS, type InsightDismissed, type InsightRecorded, type RiskDecided, type RisksRetired } from "./contracts";
 import { insightsFixtures } from "./fixtures";
+import { pinSuggestions } from "./pin-suggestions";
 import { mcpTools } from "./mcp";
 import { briefingOnPayment, briefingOnRelease } from "./server/refresh";
 import { insightsOverview } from "./server/overview";
@@ -30,6 +31,7 @@ export default defineModule({
   overview: insightsOverview as never,
   chatIntents,
   chatSuggestions,
+  pinSuggestions,
   chatRules: insightRules,
   // 032: an insight and its sources (which cascade with it) are kept two years from the day they are as of.
   retention: [
