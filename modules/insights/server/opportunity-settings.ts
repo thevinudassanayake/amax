@@ -12,7 +12,7 @@ export type OpportunitySettings = { sources: Source[]; terms: Record<string, str
 
 const SourceSchema = z.object({
   name: z.string().min(1).max(100), url: z.string().regex(/^https:\/\/\S+$/, "use an https address"),
-  page: z.string().regex(/^https:\/\/\S+$/, "use an https address"), kind: z.enum(["json", "rss"]),
+  page: z.string().regex(/^https:\/\/\S+$/, "use an https address"), kind: z.enum(["json", "rss"]), type: z.enum(["job", "news"]).optional(),
 });
 
 export const OpportunityInput = z.object({
