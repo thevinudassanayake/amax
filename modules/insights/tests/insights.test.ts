@@ -20,7 +20,7 @@ describe.skipIf(!hasDb)("insights (Postgres)", () => {
       ["Fleet Tracker is drifting", "high", "2026-10-12", 3], ["You're ahead on agentic AI", "medium", "2026-10-12", 3], ["Bench risk in January", "medium", "2026-10-12", 2]]);
     expect(r.risks.filter((x) => x.data.tab === "delivery")).toEqual([]);
     expect(r.talent.headcount.value).toMatchObject({ start: 156, now: 184, growth: 17.9, attrition: 8.4, series: [159, 162, 164, 167, 169, 172, 176, 179, 181, 184] });
-    expect([r.talent.certifications?.value, r.talent.promoted?.data.count, r.market.win?.data.winRate, r.market.position?.data.shareOfVoice, r.trends.length]).toEqual([{ valid: 41, expiring: 6 }, 23, 38, 4.2, 4]);
+    expect([r.talent.certifications?.value, r.talent.promoted?.data.count, r.market.win?.data.winRate, r.market.position?.data.shareOfVoice, r.trends.length]).toEqual([{ valid: 41, expiring: 6 }, 23, 38, 4.2, 7]);
     expect(shown(r).every((i) => i.sources.length && i.sources.every((s) => /^(\/|https:\/\/)/.test(s.evidenceRef)) && i.confidence && i.asOf)).toBe(true);
 
     await expect(db.call("maya", "record_insight", { kind: "trend", title: "Unsourced", body: "No evidence", confidence: "low", asOf: "2026-10-16", sources: [] })).rejects.toThrow(/at least one source/);
@@ -30,7 +30,7 @@ describe.skipIf(!hasDb)("insights (Postgres)", () => {
     await db.t.owner`alter table insights.insight enable trigger insight_has_source`;
     const after = await db.call<Insights>("maya", "get_insights", { horizon: "12m" });
     expect(after.trends.map((t) => t.title)).not.toContain("Slipped past the check");
-    expect(after.trends).toHaveLength(5);
+    expect(after.trends).toHaveLength(8);
 
     const { insightId } = await db.call<{ insightId: string }>("maya", "record_insight", { kind: "trend", title: "=HYPERLINK(\"x\")", body: "Sourced", confidence: "low", asOf: "2026-10-16", data: { verdict: "watch" }, sources: [SOURCE] });
     const pack = await db.call<{ csv: string }>("maya", "get_insights", { format: "board-pack-csv" });

@@ -46,14 +46,14 @@ World trends to act on lists up to five rows: a tag, the title, a plain sentence
 <!-- Added by plan, UI first, then backend, then integration, in tasks.md's task-line
      format: checkbox, `Tn`, em dash, title; then indented Files: and optional Depends: lines. -->
 
-- [ ] `T1` — World trends block: tag, title, what happened, people-count chip, sources, confidence, date, the "how it is made" line and pins, matching the mock (AC-6, AC-11, AC-12)
+- [x] `T1` — World trends block: tag, title, what happened, people-count chip, sources, confidence, date, the "how it is made" line and pins, matching the mock (AC-6, AC-11, AC-12)
   Files: modules/insights/ui/Trends.tsx, modules/insights/ui/insights.css, modules/insights/pins.ts
-- [ ] `T2` — Opportunities and Bench cards: the mention footer, the items with reasons under Show evidence, margin potential with its deals in brackets, the people and deals on the Bench card, and the explanation lines (AC-8, AC-9, AC-10, AC-11, AC-12)
+- [x] `T2` — Opportunities and Bench cards: the mention footer, the items with reasons under Show evidence, margin potential with its deals in brackets, the people and deals on the Bench card, and the explanation lines (AC-8, AC-9, AC-10, AC-11, AC-12)
   Files: modules/insights/ui/Opportunities.tsx, modules/insights/ui/insights.css, modules/insights/ui/parts.tsx
   Depends: T1
-- [ ] `T3` — Research job: an AI agent judges which listings and news are relevant to our skills and writes the cards; code verifies the citations, saves the items with reasons and the deals behind the margin level, and falls back to the word match when the AI fails (AC-2, AC-4, AC-8, AC-9)
+- [x] `T3` — Research job: an AI agent judges which listings and news are relevant to our skills and writes the cards; code verifies the citations, saves the items with reasons and the deals behind the margin level, and falls back to the word match when the AI fails (AC-2, AC-4, AC-8, AC-9)
   Files: modules/insights/server/research.ts, modules/insights/server/research-agent.ts, modules/insights/server/research-sources.ts, modules/insights/server/margin.ts, modules/insights/server/deal-skills.ts, modules/insights/tests
-- [ ] `T4` — Skills-to-opportunity match job: an AI agent decides which open deals really need each free person's skills; code verifies and falls back to the word match (AC-3, AC-4, AC-10)
+- [x] `T4` — Skills-to-opportunity match job: an AI agent decides which open deals really need each free person's skills; code verifies and falls back to the word match (AC-3, AC-4, AC-10)
   Files: modules/insights/server/match.ts, modules/insights/server/match-agent.ts, modules/insights/tests
   Depends: T3
 - [ ] `T5` — The Monday job reads the approved news feeds, keeps the last 7 days, with fictional demo articles (AC-1, AC-7)
