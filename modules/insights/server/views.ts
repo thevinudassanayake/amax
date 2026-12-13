@@ -4,7 +4,7 @@ import { withDecisions } from "./decide";
 import { canSwitch, recurringJobs } from "./jobs";
 import { certifications, headcount, pipeline, teamUtilisation } from "./live";
 import { actionsFor } from "./card-actions";
-import { seesMoney, withoutMoney } from "./money";
+import { seesMoney, seesNames, withoutMoney, withoutNames } from "./money";
 import { read, settingsOf } from "./read";
 import { liveInsights } from "./store";
 
@@ -30,7 +30,7 @@ export async function getInsights(v: Viewer, horizon: Horizon = "90d") {
       today, horizon, notes,
       briefing: latest(of("briefing")),
       risks: await withDecisions(tx, of("risk")),
-      opportunities: (money ? of("opportunity") : of("opportunity").map(withoutMoney)).map((o): InsightRef => ({ ...o, data: { ...o.data, actions: actionsFor(o, v) } })),
+      opportunities: (money ? of("opportunity") : of("opportunity").map(withoutMoney)).map((o) => (seesNames(v) ? o : withoutNames(o))).map((o): InsightRef => ({ ...o, data: { ...o.data, actions: actionsFor(o, v) } })),
       trends: of("trend"),
       talent: { headcount: { ...people, value: { ...people.value, ids: undefined } }, certifications: certs, aiSkills: byKey(of("talent"), "talent:ai-skills"), promoted: byKey(of("talent"), "talent:promotions") },
       market: { position: byKey(of("market"), "market:position"), win: byKey(of("market"), "market:win-rate"), pipeline: money || !shownPipeline ? shownPipeline : { ...shownPipeline, value: { ...shownPipeline.value, open: null, weighted: null } }, utilisation: await teamUtilisation(tx, v, today) },
