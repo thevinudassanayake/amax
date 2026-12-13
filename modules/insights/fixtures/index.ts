@@ -5,8 +5,6 @@ import { listPeople } from "@amax/hr/contracts";
 import { writeInsight } from "../server/write";
 import { DEMO_CARDS, INSIGHTS } from "./data";
 
-// Seeds the demo's "today" (Oct 16), Maya as the person the briefing is written for, and the mock's
-// insights, each written by the agent job that would have made it. Safe to re-run.
 export const insightsFixtures: FixtureSeed = async ({ tx, tenantId, shared }) => {
   const maya = (await listPeople(tx, contextFor.job(tenantId, "insights.fixtures"))).find((p) => p.name === shared.people.find((x) => x.key === "maya")?.name)?.userId ?? null;
   await tx.execute(sql`insert into insights.settings (tenant_id, today, briefing_for) values (${tenantId}, ${shared.today}, ${maya})

@@ -1,16 +1,20 @@
 import type { InsightInput } from "../server/write";
 
-// Fictional demo risk rows, replaced by the first risk scan. The briefing, trends, market position and talent cards are
-// not typed here: amax works them out from its own records (209 AC-14), and a card with no data is not shown.
 type Seed = Omit<InsightInput, "sources" | "scope"> & { by: string; lk?: boolean; sources: [string, string][] };
 
-const RISKS = "insights.risk-scan";
-const risk = (tab: string, key: string, title: string, percent: number, trend: string, due: string, body: string, confidence: "high" | "medium" | "low", sources: [string, string][], action: string): Seed =>
-  ({ kind: "risk", key: `risk:${tab}:${key}`, title, body, confidence, asOf: "2026-10-12", data: { tab, percent, trend, due, action, project: key }, sources, by: RISKS, lk: true, ...(tab === "people" ? { needs: "hr:read" } : {}) });
+const BRIEFING = "insights.briefing";
+const point = (rank: number, impact: number, urgency: number, title: string, body: string, suggestion: string, sources: [string, string][], needs?: string): Seed =>
+  ({ kind: "briefing", title, body, suggestion, confidence: "high", asOf: "2026-10-16", rank, data: { signals: 4, impact, urgency, fictional: true }, sources, by: BRIEFING, lk: true, ...(needs ? { needs } : {}) });
 
 export const INSIGHTS: Seed[] = [
-  risk("people", "HRI", "HR Insights", 40, "worse", "Retainer", "Ayesha Rahman is planned at 120% in December", "high", [["allocations", "/allocations"]], "Review"),
-  risk("people", "CON", "Contoso Portal", 26, "steady", "v2.5.0 due Nov 28", "Nimal Silva has asked for leave Oct 27–30, the week before v2.5.0", "medium", [["leave requests", "/leave"], ["allocations", "/allocations"]], "Review"),
+  point(1, 3, 2, "Payment milestone completed: Contoso Portal, v2.4.0 in Prod", "The 60,000 USD for v2.4.0 was paid in full on Oct 16, one day after the release reached production and two days before the Oct 18 go-live.",
+    "Confirm the next milestone, v2.5.0 in Prod, and its date with the client.", [["finance milestones and payments", "/finance"]], "finance:read"),
+  point(2, 3, 2, "Released to production: Contoso Portal v2.4.0", "Deployed to production on Oct 15, ahead of the Oct 18 go-live.",
+    "Confirm go-live readiness with the team before Oct 18.", [["delivery releases", "/delivery/releases/CON/v2.4.0"]]),
+  point(3, 2, 3, "Rolled back in UAT: Fleet Tracker v1.8.0", "Rolled back on Oct 14, so it has not reached production. Fleet Tracker goes live on Oct 23.",
+    "Agree the cause and a date for a fixed build.", [["delivery releases", "/delivery/releases/FLT/v1.8.0"]]),
+  point(4, 2, 1, "Released to production: Fleet Tracker v1.7.3", "Deployed to production on Oct 13. It stays the current version while v1.8.0 is fixed.",
+    "Confirm v1.7.3 as the stable baseline for support.", [["delivery releases", "/delivery/releases/FLT/v1.7.3"]]),
 ];
 
 // Fictional demo cards, shown when the AI key is not working. They carry what the agents write (the items they kept, their reasons,

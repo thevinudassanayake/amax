@@ -21,16 +21,16 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
 
   it("AC1 the briefing reads the insights only as untrusted data, keeps each point's given sources and drops a point without one", async () => {
     const db = use();
-    const provider = fakeProvider([point("Rebalance the December plan", [{ label: "allocations", evidenceRef: "/allocations" }]),
+    const provider = fakeProvider([point("Rebalance the December plan", [{ label: "delivery releases", evidenceRef: "/delivery/releases/FLT/v1.8.0" }]),
       point("Invented evidence", [{ label: "a board memo", evidenceRef: "/finance/memo" }]), point("No evidence at all", []), { text: "Done." }].map((r) => () => r));
     configureAi({ provider, db: db.app, model: "claude-haiku-5-5" });
     expect(await writeBriefing(T, step)).toEqual({ summary: "1 point, 2 without a source dropped" });
     expect(provider.calls[0].tools!.map((t) => t.name)).toEqual(["propose_suggestion"]);
-    expect(provider.calls[0].system).not.toContain("Ayesha Rahman is planned at 120% in December");
-    expect(JSON.stringify(provider.calls[0].messages[0])).toContain("Ayesha Rahman is planned at 120% in December");
+    expect(provider.calls[0].system).not.toContain("Rolled back in UAT: Fleet Tracker v1.8.0");
+    expect(JSON.stringify(provider.calls[0].messages[0])).toContain("Rolled back in UAT: Fleet Tracker v1.8.0");
     const r = await db.call<Insights>("maya", "get_insights", {});
     expect(r.briefing.map((b) => [b.title, b.asOf, b.sources, b.recordedBy])).toEqual([
-      ["Rebalance the December plan", "2026-10-16", [{ label: "allocations", evidenceRef: "/allocations" }], expect.stringMatching(/^job:insights\.briefing for user:/)]]);
+      ["Rebalance the December plan", "2026-10-16", [{ label: "delivery releases", evidenceRef: "/delivery/releases/FLT/v1.8.0" }], expect.stringMatching(/^job:insights\.briefing for user:/)]]);
   }, 120_000);
 
   it("AC2 the risk scan and skills match read allocations, leave, time, hr, learning and presales through contracts as a person, and record what they find with its sources", async () => {
