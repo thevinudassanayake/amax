@@ -12,6 +12,7 @@
 .insights .tg.warn{background:var(--yellow,#F7D65A);color:var(--yellow-ink,#3B3110)}
 .insights .tg.quiet{background:var(--card);color:var(--ink-2);border:1px solid var(--line-2)}
 :root[data-theme="dark"] .insights .tg.good{color:#9be3c4;background:rgba(47,203,140,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .insights .tg.good{color:#9be3c4;background:rgba(47,203,140,.16)}}
 .insights .tcard .line{font-size:13px;color:var(--ink-2);margin:0;line-height:1.45}
 .insights .mg{padding:10px 12px;border-radius:12px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink-2)}
 .insights .mg b{color:var(--ink)}
@@ -27,7 +28,7 @@
 .insights .trend2 .t{min-width:0;font-size:14px}
 .insights .trend2 .t b{display:block;font-size:15px;margin-bottom:2px}
 .insights .trend2 .t p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.45}
-.insights .trend2 .facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 0}
+.insights .trend2 .t p.facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0 0}
 .insights .trend2 .facts > span{padding:3px 10px;border-radius:99px;background:var(--sunken);font-size:12.5px;color:var(--ink-2)}
 .insights .trend2 .facts a{color:var(--ink);text-underline-offset:2px}
 .insights .trend2 .pin{top:14px;right:0}
