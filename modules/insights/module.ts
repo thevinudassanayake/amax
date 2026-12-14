@@ -9,6 +9,7 @@ import { mcpTools } from "./mcp";
 import { briefingOnPayment, briefingOnRelease } from "./server/refresh";
 import { insightsOverview } from "./server/overview";
 import { briefingKind } from "./server/agents";
+import { marketFindKind } from "./server/market-find";
 import { InsightsPage } from "./ui/InsightsPage";
 import { schedules, workflows } from "./workflows";
 
@@ -21,7 +22,7 @@ export default defineModule({
   group: "Work",
   order: 50,
   dependsOn: ["hr", "delivery", "time", "presales"],
-  integratesWith: ["allocations", "leave", "finance", "it-access", "recruitment", "learning", "reports", "onboarding"],
+  integratesWith: ["career", "allocations", "leave", "finance", "it-access", "recruitment", "learning", "reports", "onboarding"],
   // The mock's admin, leadership and PM open Insights; each insight still shows only within the
   // viewer's legal entities, and live figures only what the other modules let them see.
   permissions: ["insights:read", "insights:record", "insights:dismiss", "insights:decide", "insights:admin"],
@@ -37,10 +38,14 @@ export default defineModule({
   retention: [
     { table: "insights.insight", label: "Insights and their sources", subject: ["recorded_by", "dismissed_by"], fields: ["recorded_by", "dismissed_by", "body", "suggestion"], keep: { data: "the screen's figures for its kind; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["as_of"] }, action: "delete" },
     { table: "insights.decision", label: "Decisions on risk suggestions", subject: ["decided_by"], fields: ["decided_by", "decided_by_name", "note"], keep: { data: "the decision and its suggestion; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["decided_at"] }, action: "delete" },
+    { table: "insights.firm", label: "Firms compared in Market position", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
+    { table: "insights.market_page", label: "Approved pages the agent reads", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
+    { table: "insights.article", label: "Public articles", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
+    { table: "insights.review", label: "Public reviews", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
   ],
   workflows,
   schedules,
-  suggestions: [briefingKind],
+  suggestions: [briefingKind, marketFindKind],
   events: {
     emits: Object.values(EVENTS),
     handles: [briefingOnRelease, briefingOnPayment],

@@ -1,0 +1,23 @@
+import { sql } from "drizzle-orm";
+import type { Tx } from "@amax/db";
+import { contextFor } from "@amax/core/server";
+import { JOBS } from "../contracts";
+import { insertArticle, insertFirm, insertPage, insertReview } from "../server/market-store";
+import { writePosition, writePromotions, writeWinRate } from "../server/market-facts";
+import { settingsOf } from "../server/read";
+import { ARTICLES, FIRMS, PAGES, REVIEWS } from "./market-data";
+
+const WHO = "insights.fixtures";
+
+export async function seedMarket(tx: Tx, tenantId: string) {
+  for (const [i, name] of FIRMS.entries()) await insertFirm(tx, tenantId, WHO, { name, isUs: i === 0, fictional: true });
+  for (const p of PAGES) await insertPage(tx, tenantId, WHO, { ...p, fictional: true });
+  for (const a of ARTICLES) await insertArticle(tx, tenantId, WHO, { ...a, fictional: true });
+  for (const r of REVIEWS) await insertReview(tx, tenantId, WHO, { ...r, fictional: true });
+  const [{ n }] = await tx.execute(sql`select count(*)::int as n from insights.insight where key in ('talent:promotions', 'market:win-rate', 'market:position') and superseded_at is null`);
+  if (Number(n) > 0) return;
+  const ctx = contextFor.job(tenantId, JOBS.briefing), { today } = await settingsOf(tx);
+  await writePromotions(tx, ctx, today);
+  await writeWinRate(tx, ctx, today);
+  await writePosition(tx, ctx, today);
+}
