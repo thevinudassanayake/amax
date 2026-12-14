@@ -28,7 +28,7 @@ export const demoTrends: TrendReviewer = async ({ articles }) => [
   { topic: "Agent platforms in the enterprise", verdict: "take-on", skills: ["Data", ".NET"], articles: [...new Set([...ids(articles, "agent"), ...ids(articles, "mcp")])],
     what: "Banks and insurers are buying agent platforms and want them connected to the data they already hold. We have people free with the skills to build them, and an open deal that fits." },
   { topic: "Claims copilots in insurance", verdict: "watch", skills: ["Data"], articles: ids(articles, "claims"),
-    what: "Insurers are piloting copilots for claims handlers, and early results depend on clean data. One of our open deals is a claims copilot, but few people are free for it." },
+    what: "Insurers are piloting copilots for claims handlers, and early results depend on clean data. Few of our people are free with the data skills it needs." },
   { topic: "Chip shortages ease", verdict: "skip", skills: [], articles: ids(articles, "chip"),
     what: "Hardware makers report shorter waits for components. It does not touch the work we sell." },
 ];
