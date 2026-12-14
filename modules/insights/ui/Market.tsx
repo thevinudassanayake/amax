@@ -2,9 +2,9 @@ import { facet, PinButton } from "@amax/ui";
 import { insightPin, viewPin } from "../pins";
 import type { Insights } from "../server/views";
 import { num, Src, Stat } from "./parts";
-import { Stages } from "./Stages";
 import "./market.css";
 
+const usd = (amount: string) => `$${Math.round(Number(amount)).toLocaleString("en-US")}`;
 type Row = { title: string; site?: string; why?: string };
 const rows = (v: unknown) => (Array.isArray(v) ? (v as Row[]) : []);
 
@@ -34,7 +34,10 @@ export function Market({ m, horizon }: { m: Insights["market"]; horizon: string 
           <div className="vs pinnable" key={label}><span>{label}</span><div className="meter" aria-hidden="true"><i style={{ width: `${score * 10}%`, background: score >= 5 ? "var(--violet)" : "var(--amber)" }} /></div><b>{score}</b><PinButton pin={facet(insightPin(p), `, ${label.toLowerCase()}`)} /></div>
         ))}
       </>}
-      {live && <Stages rows={live.value.stages} open={live.value.open} weighted={live.value.weighted} count={live.value.count} won={live.value.won} lost={live.value.lost} horizon={horizon} />}
+      {live && (
+        <p className="live pinnable">Open pipeline {usd(live.value.open)} across {live.value.count} deals ({usd(live.value.weighted)} weighted); {live.value.won} of {live.value.won + live.value.lost} closed deals won.
+          <Src sources={live.sources} /><PinButton pin={viewPin("Open pipeline", horizon)} /></p>
+      )}
       {(counted.length > 0 || left.length > 0) && (
         <details className="evidence"><summary>Show evidence</summary><ul>
           {counted.map((c) => <li key={`c${c.title}`}>Counted: "{c.title}"{c.site && `, ${c.site}`}.</li>)}
