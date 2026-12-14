@@ -1,7 +1,7 @@
 .insights .brief .micro{display:block;margin-bottom:6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
 .insights .brief .win{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .insights .brief .win span{padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.18);font-size:12px;font-weight:700}
-.insights .brief p.how{max-width:70ch;margin:10px 0 20px;font-size:13px;opacity:.92}
+.insights .brief p.how{max-width:70ch;margin:10px 0 20px;font-size:13px;color:inherit;opacity:1}
 .insights .brief ol.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .insights .brief ol.cards li{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px}
 .insights .brief li .kind{padding-right:34px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
