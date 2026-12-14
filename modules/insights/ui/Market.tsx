@@ -28,7 +28,7 @@ export function Market({ m, horizon }: { m: Insights["market"]; horizon: string 
       </div>
       {w && <Src sources={w.sources} confidence={w.confidence} asOf={w.asOf} />}
       {p && <>
-        <div className="k muted peers">How buyers see you against peers</div>
+        {peers.length > 0 && <div className="k muted peers">How buyers see you against peers</div>}
         <Src sources={p.sources} confidence={p.confidence} asOf={p.asOf} tail={p.body} />
         {peers.map(([label, score]) => (
           <div className="vs pinnable" key={label}><span>{label}</span><div className="meter" aria-hidden="true"><i style={{ width: `${score * 10}%`, background: score >= 5 ? "var(--violet)" : "var(--amber)" }} /></div><b>{score}</b><PinButton pin={facet(insightPin(p), `, ${label.toLowerCase()}`)} /></div>

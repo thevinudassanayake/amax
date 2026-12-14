@@ -13,17 +13,17 @@ export function Stages({ rows, open, weighted, count, won, lost, horizon }: Prop
     <div className="pinnable">
       <h3 className="sub-h">Open pipeline by stage</h3>
       {rows.map((r) => (
-        <div className="stage pinnable" key={r.stage}>
+        <div className="pstage pinnable" key={r.stage}>
           <div className="nm">{LABEL[r.stage]}<span className={`chip${r.setByOwner ? " own" : ""}`}>{r.chance}%</span>{r.setByOwner && <span className="own-note">set by owner, standard is {r.standard}%</span>}</div>
           <div className="deals">{r.deals.length ? r.deals.map((d) => `${d.title} (${d.number})`).join(", ") : "No deals"}</div>
-          <div className="amt">{usd(r.value === "0" ? null : r.value)}<small>value</small></div>
-          <div className="amt">{usd(r.weighted === "0" ? null : r.weighted)}<small>weighted</small></div>
+          <div className="amt val">{usd(r.value === "0" ? null : r.value)}<small>value</small></div>
+          <div className="amt wt">{usd(r.weighted === "0" ? null : r.weighted)}<small>weighted</small></div>
           <div className="bar" role="img" aria-label={`${r.chance}% chance of winning`}><i style={{ width: `${r.chance}%` }} /></div>
           <PinButton pin={viewPin(`Open pipeline: ${LABEL[r.stage]} stage`, horizon)} />
         </div>
       ))}
-      <div className="stage total pinnable">
-        <div className="nm">Open pipeline</div><div className="deals">{count} {count === 1 ? "deal" : "deals"}</div><div className="amt">{usd(open)}</div><div className="amt">{usd(weighted)}</div>
+      <div className="pstage total pinnable">
+        <div className="nm">Open pipeline</div><div className="deals">{count} {count === 1 ? "deal" : "deals"}</div><div className="amt val">{usd(open)}<small>value</small></div><div className="amt wt">{usd(weighted)}<small>weighted</small></div>
         <PinButton pin={viewPin("Open pipeline", horizon)} />
       </div>
       <div className="box"><b>How weighted works.</b> Each deal's value × its chance of winning, added up. Each stage starts at a standard chance ({standards(rows)}); the deal's owner can set another.
