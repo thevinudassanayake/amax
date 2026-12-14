@@ -1,0 +1,19 @@
+.insights .how{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.insights .sub-h{margin:26px 0 10px;font-size:14px;font-weight:800}
+.insights .stage{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 96px 96px;gap:6px 14px;align-items:center;padding:12px 40px 12px 0;border-top:1px solid var(--line)}
+.insights .stage .nm{font-weight:700}
+.insights .stage .deals{font-size:13px;color:var(--ink-2)}
+.insights .stage .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.insights .stage .amt small{display:block;font-weight:500;font-size:11.5px;color:var(--ink-3)}
+.insights .stage .bar{grid-column:2/-1;height:8px;border-radius:99px;background:var(--sunken);overflow:hidden}
+.insights .stage .bar i{display:block;height:100%;background:var(--violet)}
+.insights .stage .pin{top:50%;margin-top:-15px;right:0}
+.insights .chip{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--sunken);color:var(--ink-2)}
+.insights .chip.own{background:var(--yellow);color:var(--yellow-ink)}
+.insights .own-note{display:block;font-size:12px;font-weight:500;color:var(--ink-2)}
+.insights .stage.total{border-top:2px solid var(--line-2);font-weight:800}
+.insights .box{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--sunken);font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.insights .box b{color:var(--ink)}
+.insights .evidence summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
+.insights .evidence ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+@media (max-width:640px){.insights .stage{grid-template-columns:1fr 1fr;padding-right:40px}.insights .stage .deals,.insights .stage .bar{grid-column:1/-1}.insights .stage .amt{text-align:left}}

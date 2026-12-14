@@ -11,7 +11,8 @@ describe.skipIf(!hasDb)("209 AC14 no typed cards (Postgres)", () => {
     const r = await db.call<Insights>("maya", "get_insights", { horizon: "12m" });
     expect(r.briefing.map((b) => b.data.fictional)).toEqual([true, true, true, true]);
     expect(r.trends).toEqual([]);
-    expect([r.market.position, r.market.win, r.talent.aiSkills, r.talent.promoted]).toEqual([null, null, null, null]);
+    expect([r.market.position?.recordedBy, r.market.win?.recordedBy, r.talent.promoted?.recordedBy]).toEqual(Array(3).fill("job:insights.briefing"));
+    expect(r.talent.aiSkills).toBeNull();
     const typed = await db.q(await import("drizzle-orm").then(({ sql }) => sql`select count(*)::int n from insights.insight where kind in ('briefing', 'trend', 'market', 'talent') and recorded_by like '%fixtures%'`));
     expect(typed[0].n).toBe(0);
     expect(r.market.pipeline).toBeTruthy();

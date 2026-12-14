@@ -23,8 +23,8 @@ export function ExportLink({ filename, csv, label }: { filename: string; csv: st
 }
 
 /** A stat in a card's split row, pinned to what it shows. */
-export function Stat({ k, value, note, pin }: { k: string; value: string; note: ReactNode; pin: ReactNode }) {
-  return <div className="pinnable"><div className="k">{k}</div><div className="big">{value}</div>{note}{pin}</div>;
+export function Stat({ k, value, note, pin, how }: { k: string; value: string; note: ReactNode; pin: ReactNode; how?: string }) {
+  return <div className="pinnable"><div className="k">{k}</div><div className="big">{value}</div>{note}{how && <small className="how">{how}</small>}{pin}</div>;
 }
 
 export const num = (v: unknown) => (typeof v === "number" ? v : Number(v ?? 0));
