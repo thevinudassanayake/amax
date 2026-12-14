@@ -42,6 +42,7 @@ export default defineModule({
     { table: "insights.market_page", label: "Approved pages the agent reads", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
     { table: "insights.article", label: "Public articles", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
     { table: "insights.review", label: "Public reviews", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
+    { table: "insights.news_item", label: "News the trends are drawn from", subject: ["recorded_by"], fields: ["recorded_by"], keep: { data: "the public record; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["recorded_at"] }, action: "delete" },
   ],
   workflows,
   schedules,

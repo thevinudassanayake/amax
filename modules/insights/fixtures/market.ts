@@ -4,8 +4,10 @@ import { contextFor } from "@amax/core/server";
 import { JOBS } from "../contracts";
 import { insertArticle, insertFirm, insertPage, insertReview } from "../server/market-store";
 import { writePosition, writePromotions, writeWinRate } from "../server/market-facts";
+import { saveNews } from "../server/news";
 import { settingsOf } from "../server/read";
 import { ARTICLES, FIRMS, PAGES, REVIEWS } from "./market-data";
+import { NEWS } from "./news-data";
 
 const WHO = "insights.fixtures";
 
@@ -20,4 +22,9 @@ export async function seedMarket(tx: Tx, tenantId: string) {
   await writePromotions(tx, ctx, today);
   await writeWinRate(tx, ctx, today);
   await writePosition(tx, ctx, today);
+}
+
+/** The fictional demo news the trends are drawn from (213). Safe to re-run: a link already saved is left alone. */
+export async function seedNews(tx: Tx, tenantId: string) {
+  await saveNews(tx, tenantId, WHO, NEWS.map((n) => ({ ...n, fictional: true })));
 }

@@ -3,8 +3,8 @@ import type { FixtureSeed } from "@amax/core";
 import { contextFor } from "@amax/core/server";
 import { listPeople } from "@amax/hr/contracts";
 import { writeInsight } from "../server/write";
-import { INSIGHTS } from "./data";
-import { seedMarket } from "./market";
+import { DEMO_CARDS, INSIGHTS } from "./data";
+import { seedMarket, seedNews } from "./market";
 
 export const insightsFixtures: FixtureSeed = async ({ tx, tenantId, shared }) => {
   const maya = (await listPeople(tx, contextFor.job(tenantId, "insights.fixtures"))).find((p) => p.name === shared.people.find((x) => x.key === "maya")?.name)?.userId ?? null;
@@ -15,4 +15,5 @@ export const insightsFixtures: FixtureSeed = async ({ tx, tenantId, shared }) =>
   if (Number(n) === 0) for (const { by, lk: local, sources, ...i } of INSIGHTS)
     await writeInsight(tx, contextFor.job(tenantId, by), { ...i, scope: local ? lk : null, sources: sources.map(([label, evidenceRef]) => ({ label, evidenceRef })) });
   await seedMarket(tx, tenantId);
+  await seedNews(tx, tenantId);
 };

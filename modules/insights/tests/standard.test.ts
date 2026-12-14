@@ -21,7 +21,8 @@ describe("AC-4 module standard", () => {
     expect(outside.filter((f) => /@amax\/insights(?!\/contracts")/.test(readFileSync(f, "utf8")))).toEqual([]);
     expect(files(join(repoRoot, "modules/insights")).filter((f) => /from "@amax\/(?!core|db|auth|ui|mcp|chat|agents|workflows|ai|testing)[\w-]+\/(?!contracts")/.test(readFileSync(f, "utf8")))).toEqual([]);
     expect((await installedModules(["insights"])).map((m) => m.id)).not.toContain("insights");
-    expect(manifest.retention).toEqual([expect.objectContaining({ table: "insights.insight", period: "P2Y", start: { at: ["as_of"] }, action: "delete" }), expect.objectContaining({ table: "insights.decision", period: "P2Y", start: { at: ["decided_at"] }, action: "delete" })]);
+    expect(manifest.retention).toEqual([expect.objectContaining({ table: "insights.insight", period: "P2Y", start: { at: ["as_of"] }, action: "delete" }), expect.objectContaining({ table: "insights.decision", period: "P2Y", start: { at: ["decided_at"] }, action: "delete" }),
+      ...["firm", "market_page", "article", "review", "news_item"].map((t) => expect.objectContaining({ table: `insights.${t}`, period: "P2Y", action: "delete" }))]);
   }, 60_000);
 });
 
