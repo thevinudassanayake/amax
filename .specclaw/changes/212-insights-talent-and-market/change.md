@@ -48,25 +48,25 @@ Talent growth shows Promoted this year with its count and share. Market position
 <!-- Added by plan, UI first, then backend, then integration, in tasks.md's task-line
      format: checkbox, `Tn`, em dash, title; then indented Files: and optional Depends: lines. -->
 
-- [ ] `T1` — Market position block: the three tiles, the pipeline-by-stage panel and the "how it is worked out" lines, matching the mock (AC-10, AC-11, AC-12, AC-13, AC-14)
+- [x] `T1` — Market position block: the three tiles, the pipeline-by-stage panel and the "how it is worked out" lines, matching the mock (AC-10, AC-11, AC-12, AC-13, AC-14)
   Files: modules/insights/ui/Market.tsx, modules/insights/ui/insights.css, modules/insights/ui/parts.tsx, modules/insights/pins.ts
-- [ ] `T2` — Talent growth: Promoted this year tile with its count, share and explanation (AC-3, AC-12, AC-13, AC-14)
+- [x] `T2` — Talent growth: Promoted this year tile with its count, share and explanation (AC-3, AC-12, AC-13, AC-14)
   Files: modules/insights/ui/Talent.tsx
   Depends: T1
-- [ ] `T3` — Career gives Insights promotions between two days, and the demo gets three 2026 promotions (AC-1, AC-3)
+- [x] `T3` — Career gives Insights promotions between two days, and the demo gets three 2026 promotions (AC-1, AC-3)
   Files: modules/career/contracts.ts, modules/career/server (read), modules/career/fixtures/index.ts
-- [ ] `T4` — Live pipeline by stage with chances, deals and weighted amounts, and the "set by owner" mark (AC-10, AC-11)
+- [x] `T4` — Live pipeline by stage with chances, deals and weighted amounts, and the "set by owner" mark (AC-10, AC-11)
   Files: modules/presales/contracts.ts, modules/insights/server/live.ts, modules/insights/server/views.ts
   Depends: T1
-- [ ] `T5` — Public articles and reviews lists in the Insights schema, written through MCP tools, with fictional demo records (AC-5, AC-9)
+- [x] `T5` — Public articles and reviews lists in the Insights schema, written through MCP tools, with fictional demo records (AC-5, AC-9)
   Files: modules/insights/db/migrations, modules/insights/server/write.ts, modules/insights/mcp.ts, modules/insights/contracts.ts, modules/insights/fixtures/data.ts, modules/insights/fixtures/index.ts
-- [ ] `T6` — Win rate, Share of voice and Review rating sums, with their tests (AC-4, AC-6, AC-7)
+- [x] `T6` — Win rate, Share of voice and Review rating sums, with their tests (AC-4, AC-6, AC-7)
   Files: modules/insights/server/market.ts, modules/insights/tests/market.test.ts
   Depends: T5
-- [ ] `T8` — The AI agent searches the approved pages for articles and reviews that name the firms and who wrote them; code fetches the pages, verifies and counts; fallback to saved records and word match (AC-15)
+- [x] `T8` — The AI agent searches the approved pages for articles and reviews that name the firms and who wrote them; code fetches the pages, verifies and counts; fallback to saved records and word match (AC-15)
   Files: modules/insights/server/market-agent.ts, modules/insights/server/market.ts, modules/insights/db/migrations, modules/insights/tests/market.test.ts
   Depends: T5, T6
-- [ ] `T7` — The weekly briefing job writes talent:promotions, market:win-rate and market:position by code, replacing the old copies, even when the AI call fails (AC-2, AC-8)
+- [x] `T7` — The weekly briefing job writes talent:promotions, market:win-rate and market:position by code, replacing the old copies, even when the AI call fails (AC-2, AC-8)
   Files: modules/insights/server/agents.ts, modules/insights/workflows.ts, modules/insights/tests/agents.test.ts
   Depends: T3, T6, T8
 
