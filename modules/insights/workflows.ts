@@ -1,6 +1,7 @@
 import { cron, defineWorkflow, step } from "@amax/workflows";
 import { JOBS } from "./contracts";
 import { writeBriefing } from "./server/agents";
+import { writeFacts } from "./server/facts-job";
 import { matchSkills } from "./server/match";
 import { researchMarket } from "./server/research";
 import { scanRisks } from "./server/risk";
@@ -9,7 +10,10 @@ import { scanRisks } from "./server/risk";
 // and Insights' "Recurring agent work"). Each run's output is a plain summary for the jobs table.
 export const briefingWorkflow = defineWorkflow({
   name: JOBS.briefing, title: "Weekly strategy briefing",
-  run: async (ctx) => step("write", (s) => writeBriefing(ctx.tenantId, s), { timeout: "5m", retry: { maxAttempts: 2 } }),
+  run: async (ctx) => {
+    await step("facts", (s) => writeFacts(ctx.tenantId, s), { timeout: "5m" });
+    return step("write", (s) => writeBriefing(ctx.tenantId, s), { timeout: "5m", retry: { maxAttempts: 2 } });
+  },
 });
 export const riskWorkflow = defineWorkflow({ name: JOBS.riskScan, title: "Project risk scan", run: async (ctx) => step("scan", () => scanRisks(ctx.tenantId), { timeout: "5m" }) });
 export const matchWorkflow = defineWorkflow({ name: JOBS.skillsMatch, title: "Skills-to-opportunity match", run: async (ctx) => step("match", () => matchSkills(ctx.tenantId), { timeout: "5m" }) });
