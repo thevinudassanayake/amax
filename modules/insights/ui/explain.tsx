@@ -10,8 +10,8 @@ export function Explain({ title, children }: { title: string; children: ReactNod
 }
 
 /** A closed-by-default fold for the evidence behind a card; keyboard-operable as a native <details>. */
-export function Evidence({ label = "Show evidence", children }: { label?: string; children: ReactNode }) {
-  return <details className="evd"><summary>{label}</summary>{children}</details>;
+export function Evidence({ label = "Show evidence", open, children }: { label?: string; open?: boolean; children: ReactNode }) {
+  return <details className="evd" open={open}><summary>{label}</summary>{children}</details>;
 }
 
 /** A small tag: Job or News on an item, Take on, Watch or Skip on a trend. */

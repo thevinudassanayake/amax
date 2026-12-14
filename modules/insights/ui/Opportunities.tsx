@@ -75,7 +75,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
                   </ul>
                 )}
                 {items.length > 0 && (
-                  <Evidence>
+                  <Evidence label={`The ${items.length === 1 ? (items[0].kind === "news" ? "news item" : "job") : "jobs and news"} behind this card`} open>
                     <ul>{items.map((it) => <li key={it.link + it.title}><Tag tone={it.kind === "news" ? "warn" : "good"}>{it.kind === "news" ? "News" : "Job"}</Tag><span><a href={it.link}>{it.title}</a> <span className="muted">{it.feed} (public)</span></span>{it.reason && <span className="why">{it.reason}</span>}</li>)}</ul>
                     {Number(o.data.itemsMore ?? 0) > 0 && <p className="rv">and {String(o.data.itemsMore)} more not listed</p>}
                   </Evidence>

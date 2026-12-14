@@ -38,7 +38,8 @@ export function itemRefs(source: Source, body: string): Item[] {
   if (source.kind === "rss") {
     return body.split(/<item[\s>]/i).slice(1).map((item) => ({
       title: plain(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(item)?.[1] ?? "").slice(0, 200) || source.name,
-      link: httpsOr(plain(/<link[^>]*>([\s\S]*?)<\/link>/i.exec(item)?.[1] ?? ""), source.page),
+      // A link keeps its query: &amp; is the feed's way of writing &, not text to strip.
+      link: httpsOr((/<link[^>]*>([\s\S]*?)<\/link>/i.exec(item)?.[1] ?? "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").trim(), source.page),
     }));
   }
   try {
