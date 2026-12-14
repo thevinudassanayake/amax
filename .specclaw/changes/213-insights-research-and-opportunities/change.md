@@ -56,10 +56,10 @@ World trends to act on lists up to five rows: a tag, the title, a plain sentence
 - [x] `T4` — Skills-to-opportunity match job: an AI agent decides which open deals really need each free person's skills; code verifies and falls back to the word match (AC-3, AC-4, AC-10)
   Files: modules/insights/server/match.ts, modules/insights/server/match-agent.ts, modules/insights/tests
   Depends: T3
-- [ ] `T5` — The Monday job reads the approved news feeds, keeps the last 7 days, with fictional demo articles (AC-1, AC-7)
+- [x] `T5` — The Monday job reads the approved news feeds, keeps the last 7 days, with fictional demo articles (AC-1, AC-7)
   Files: modules/insights/server/research-sources.ts, modules/insights/server/research.ts, modules/insights/fixtures/data.ts, modules/insights/fixtures/index.ts
   Depends: T3
-- [ ] `T6` — Trends agent: groups the articles, gives each topic a tag and writes what happened; code counts our people per skill, checks, saves up to 5, replaces last week's and keeps them when the AI fails (AC-4, AC-5, AC-6)
+- [x] `T6` — Trends agent: groups the articles, gives each topic a tag and writes what happened; code counts our people per skill, checks, saves up to 5, replaces last week's and keeps them when the AI fails (AC-4, AC-5, AC-6)
   Files: modules/insights/server/trends.ts, modules/insights/workflows.ts, modules/insights/tests/trends.test.ts
   Depends: T5
 
