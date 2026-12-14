@@ -40,14 +40,14 @@ export const retireTrends = defineService({
   },
 });
 
-/** What we have, counted by code: for each skill, the people free in the next 12 months and the people we have; and the open deals with the skills their text names. */
+/** What we have, counted by code: for each skill, the people free in the next 6 months (this month and the five after; in the demo everyone is booked to December, so a shorter window shows nobody) and the people we have; and the open deals with the skills their text names. */
 export async function factsFor(tenantId: string, viewer: Parameters<typeof monthOutlook>[1], today: string, terms: Record<string, string[]>): Promise<Facts> {
   const db = getRuntime().db, names = Object.keys(terms);
   const bench = new Map<string, Set<string>>(), total = new Map<string, Set<string>>();
   let counted = false;
   if (await withTenant(db, tenantId, (tx) => moduleOn(tx, "allocations", "allocations.allocation"))) {
     counted = true;
-    const months = Array.from({ length: 12 }, (_, i) => `${shiftMonth(today.slice(0, 7), i)}-01`);
+    const months = Array.from({ length: 6 }, (_, i) => `${shiftMonth(today.slice(0, 7), i)}-01`);
     for (const m of await withTenant(db, tenantId, (tx) => monthOutlook(tx, viewer, months, new Date(`${today}T12:00:00Z`))))
       for (const b of m.bench) bench.set(b.skill, (bench.get(b.skill) ?? new Set<string>()).add(b.personId));
     for (const h of await withTenant(db, tenantId, (tx) => skillHolders(tx))) total.set(h.skill, (total.get(h.skill) ?? new Set<string>()).add(h.personId));

@@ -49,7 +49,7 @@ describe.skipIf(!hasDb)("213 the trends agent (Postgres)", () => {
     expect(live.some((t) => t.title === "Invented" || t.title === "Media topic")).toBe(false);
     const first = live[0], people = first.data.people as { bench: number; total: number };
     const [{ n }] = await db.q((await import("drizzle-orm")).sql`select count(distinct person_id)::int as n from allocations.member where skill = 'Data'`);
-    expect([people.total, people.bench <= people.total, first.data.skills]).toEqual([Number(n), true, ["Data"]]);
+    expect([people.total, people.bench < people.total, first.data.skills]).toEqual([Number(n), true, ["Data"]]);
     expect((first.data.deals as { number: string }[]).map((d) => d.number)).toContain("PS-0139");
     expect(first.body).not.toContain("4711");
     expect(first.sources.every((s) => s.evidenceRef.startsWith("https://example.org/demo-news/"))).toBe(true);

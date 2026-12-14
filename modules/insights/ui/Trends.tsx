@@ -32,7 +32,7 @@ export function Trends({ trends, horizon }: { trends: InsightRef[]; horizon: str
             <div className="t"><b>{t.title}</b><p>{t.body}</p>
               {(people || deals.length > 0) && (
                 <p className="facts">
-                  {people && <span>{people.bench} on the bench · {people.total} in total with these skills</span>}
+                  {people && <span>{people.bench} free in the next 6 months · {people.total} in total with these skills</span>}
                   {deals.length > 0 && <span>Open deals that fit: {deals.map((d, i) => <span key={d.number}>{i > 0 && ", "}<a href={`/presales/o/${d.number}`}>{d.title} ({d.number})</a></span>)}</span>}
                 </p>
               )}
