@@ -13,7 +13,7 @@ const people = { kind: "risk" as const, title: "Fleet", body: "", confidence: "h
 it("AC1 each risk row carries a suggestion with the action, the reasons and the expected effect, and shows it in a panel", async () => {
   const row = withAdvice(deliveryRisk(project, sched, "2026-10-30", null)!);
   const advice = row.data!.advice as { action: string; reasons: string[]; effect: string };
-  expect(advice.action).toContain("Move the go-live to Nov 28");
+  expect(advice.action).toContain("Move the next release to Nov 28");
   expect(advice.reasons).toEqual(["1 task left with 2 days to go", "1 task finished in 29 days"]);
   expect(advice.effect).toContain("27 days delay goes away");
   expect(row.suggestion).toBe(advice.action);

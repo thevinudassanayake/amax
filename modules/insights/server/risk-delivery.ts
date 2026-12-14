@@ -25,7 +25,7 @@ export function deliveryRisk(p: ProjectRef, s: ProjectSchedule, today: string, b
   return {
     kind: "risk", key: `risk:delivery:${p.key}`, title: p.name, body: `${headline(pace, needed - daysLeft, finishOn ? shortDay(finishOn) : "")}${skippedText}`,
     confidence: since >= 5 ? "high" : "medium", asOf: today, scope: p.legalEntityId,
-    data: { tab: "delivery", projectId: p.id, percent, trend: trendOf(before, percent), due: `Live on ${shortDay(s.goLiveDate)}`, action: "Ask amax", project: p.key,
+    data: { tab: "delivery", projectId: p.id, percent, trend: trendOf(before, percent), due: `Next release on ${shortDay(s.goLiveDate)}`, action: "Ask amax", project: p.key,
       daysLeft, tasksLeft: s.tasksLeft, sprintStart: s.sprintStart, sprintDone: s.sprintDone, since, pace: Math.round(pace * 100) / 100,
       needed: pace > 0 ? Math.round(needed * 10) / 10 : null, goLive: s.goLiveDate, finishOn, ...(skipped ? { reviewsSkipped: skipped, reviewsHeld: reviews!.held } : {}) },
     sources: [{ label: "sprint and proposals in Projects", evidenceRef: `/delivery/p/${p.key}` }, ...(skipped ? [{ label: "project reviews", evidenceRef: `/delivery/p/${p.key}` }] : [])],

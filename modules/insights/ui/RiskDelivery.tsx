@@ -4,8 +4,8 @@ import { meter, RiskLine, Trend } from "./RiskLine";
 import { num } from "./parts";
 
 const askFor = (title: string, go: string, late: boolean) => late
-  ? `Give me a short, friendly summary of how ${title} is doing for its go-live on ${go}, then a few suggestions of what we can do to get it back on track. Talk like a colleague, and mark each suggestion 🔴 now, 🟠 soon or 🟢 keep an eye on.`
-  : `How is ${title} doing for its go-live on ${go}? Give me a short, friendly summary and anything worth keeping an eye on, marked 🔴 now, 🟠 soon or 🟢 fine. Talk like a colleague.`;
+  ? `Give me a short, friendly summary of how ${title} is doing for its next release on ${go}, then a few suggestions of what we can do to get it back on track. Talk like a colleague, and mark each suggestion 🔴 now, 🟠 soon or 🟢 keep an eye on.`
+  : `How is ${title} doing for its next release on ${go}? Give me a short, friendly summary and anything worth keeping an eye on, marked 🔴 now, 🟠 soon or 🟢 fine. Talk like a colleague.`;
 
 function Bar({ r, reached, go }: { r: InsightRef; reached: number; go: string }) {
   const at = `${reached * 100}%`;
@@ -29,7 +29,7 @@ export function RiskDelivery({ rows }: { rows: InsightRef[] }) {
       const d = r.data, left = num(d.daysLeft), need = d.needed == null ? null : num(d.needed), go = shortDay(String(d.goLive));
       const reached = need === null ? 0 : Math.max(Math.min(left / need, 1), 0), late = need === null || need > left;
       return <RiskLine key={r.id} r={r} tone={meter(num(d.percent))} big={num(d.percent)} label="of the time is missing" level button="Ask amax" prompt={askFor(r.title, go, late)}
-        sub={<>Live {go} · <Trend t={d.trend} />{d.stale ? " · not refreshed" : ""}</>} mid={<><span className="story-say">{r.body}</span><Bar r={r} reached={reached} go={go} /></>} />;
+        sub={<>Next release {go} · <Trend t={d.trend} />{d.stale ? " · not refreshed" : ""}</>} mid={<><span className="story-say">{r.body}</span><Bar r={r} reached={reached} go={go} /></>} />;
     })}</div>
   );
 }

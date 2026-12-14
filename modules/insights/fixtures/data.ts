@@ -7,10 +7,10 @@ const point = (rank: number, impact: number, urgency: number, title: string, bod
   ({ kind: "briefing", title, body, suggestion, confidence: "high", asOf: "2026-10-16", rank, data: { signals: 4, impact, urgency, fictional: true }, sources, by: BRIEFING, lk: true, ...(needs ? { needs } : {}) });
 
 export const INSIGHTS: Seed[] = [
-  point(1, 3, 2, "Payment milestone completed: Contoso Portal, v2.4.0 in Prod", "The 60,000 USD for v2.4.0 was paid in full on Oct 16, one day after the release reached production and two days before the Oct 18 go-live.",
+  point(1, 3, 2, "Payment milestone completed: Contoso Portal, v2.4.0 in Prod", "The 60,000 USD for v2.4.0 was paid in full on Oct 16, one day after the release reached production, and the next release, v2.5.0, is planned for Nov 25.",
     "Confirm the next milestone, v2.5.0 in Prod, and its date with the client.", [["finance milestones and payments", "/finance"]], "finance:read"),
-  point(2, 3, 2, "Released to production: Contoso Portal v2.4.0", "Deployed to production on Oct 15, ahead of the Oct 18 go-live.",
-    "Confirm go-live readiness with the team before Oct 18.", [["delivery releases", "/delivery/releases/CON/v2.4.0"]]),
+  point(2, 3, 2, "Released to production: Contoso Portal v2.4.0", "Deployed to production on Oct 15. The next release, v2.5.0, is planned for Nov 25.",
+    "Confirm the Nov 25 date for v2.5.0 with the team.", [["delivery releases", "/delivery/releases/CON/v2.4.0"]]),
   point(3, 2, 3, "Rolled back in UAT: Fleet Tracker v1.8.0", "Rolled back on Oct 14, so it has not reached production. Fleet Tracker goes live on Oct 23.",
     "Agree the cause and a date for a fixed build.", [["delivery releases", "/delivery/releases/FLT/v1.8.0"]]),
   point(4, 2, 1, "Released to production: Fleet Tracker v1.7.3", "Deployed to production on Oct 13. It stays the current version while v1.8.0 is fixed.",

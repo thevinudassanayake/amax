@@ -40,7 +40,7 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
     const r = await db.call<Insights>("maya", "get_insights", {});
     const people = r.risks.filter((x) => x.recordedBy.startsWith("job:insights.risk-scan for user:") && x.data.tab === "people");
     expect(r.risks.filter((x) => x.data.tab === "delivery").map((x) => [x.title, x.data.percent, x.data.action])).toHaveLength(3);
-    expect(people.map((x) => [x.title, x.body])).toEqual([["HR Insights", "Ayesha Rahman · 3 days away"]]);
+    expect(people.map((x) => [x.title, x.body])).toEqual([["Contoso Portal", "Ayesha Rahman · 3 days away"], ["HR Insights", "Ayesha Rahman · 3 days away"]]);
     expect(people.every((x) => x.data.tab === "people" && x.sources.some((s) => s.evidenceRef === "/allocations"))).toBe(true);
     const bench = r.opportunities.find((o) => o.key === "bench:2027-01");
     expect([bench?.data.fit, bench?.sources.map((s) => s.evidenceRef)]).toEqual([6, ["/allocations", "/presales"]]);

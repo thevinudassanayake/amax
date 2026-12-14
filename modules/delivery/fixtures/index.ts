@@ -7,7 +7,7 @@ import { seedReviews } from "./reviews";
 // 18 building, 9 verified) and 5 released this month; the Contoso board; four active releases and
 // the older ones behind "Shipped to Prod per week".
 const PROJECTS = [
-  { key: "CON", color: "violet", sprint: "Sprint 18", start: "2026-10-05", end: "2026-10-23", done: 9, total: 16, health: "on-track", risk: null, margin: 38.2, next: "v2.5.0, Nov 28", goLive: "2026-10-18" },
+  { key: "CON", color: "violet", sprint: "Sprint 18", start: "2026-10-05", end: "2026-10-23", done: 9, total: 16, health: "on-track", risk: null, margin: 38.2, next: "v2.5.0, Nov 25", goLive: "2026-11-25" },
   { key: "FLT", color: "amber", sprint: "Sprint 11", start: "2026-10-12", end: "2026-10-23", done: 5, total: 16, health: "at-risk", risk: 71, margin: 29.6, next: "v1.8.0, retry UAT", goLive: "2026-10-23" },
   { key: "HRI", color: "pink", sprint: "Kanban", start: "2026-10-12", end: "2026-10-23", done: 14, total: 17, health: "on-track", risk: null, margin: 41.0, next: "v0.9.3, Nov 6", goLive: "2026-10-21" },
 ];

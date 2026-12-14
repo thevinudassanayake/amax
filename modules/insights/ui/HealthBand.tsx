@@ -14,7 +14,7 @@ function Delivery({ h }: { h: Health }) {
     <section className="card pinnable hb-hero hb-delivery" aria-label="Delivery health">
       <PinButton pin={healthPin("Delivery health", "delivery", h.horizon)} />
       <h2 className="hb-k">Delivery health</h2>
-      {d.state === "off" ? <p className="hb-fig hb-empty">Delivery is not installed or not visible to you</p> : !d.rows.length ? <p className="hb-fig hb-empty">No project has a go-live date in this window</p> : (
+      {d.state === "off" ? <p className="hb-fig hb-empty">Delivery is not installed or not visible to you</p> : !d.rows.length ? <p className="hb-fig hb-empty">No project has a next release date in this window</p> : (
         <div className="hb-dv">
           <div className="hb-ring" role="img" aria-label={LANES.map(([k, l]) => `${d.rows.filter((r) => r.level === k).length} ${l}`).join(", ")}>
             <svg viewBox="0 0 132 132" aria-hidden="true">
