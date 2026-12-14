@@ -71,7 +71,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
                 {margin && <Margin o={o} m={margin} />}
                 {deals.length > 0 && (
                   <ul className="dl" aria-label="Deals that really need these skills">
-                    {deals.map((d) => <li key={d.number}><a href={d.href}>{d.title} ({d.number})</a><small>{d.client ? `${d.client}, ` : ""}{d.stage}{d.people?.length ? `, fits ${d.people.join(", ")}` : ""}{d.reason ? `. ${d.reason}` : ""}</small></li>)}
+                    {deals.map((d) => <li key={d.number}><a href={d.href}>{d.title} ({d.number})</a><small>{d.client ? `${d.client}, ` : ""}{d.stage}{d.people?.length ? `, fits ${d.people.join(", ")}` : ""}{d.reason ? ` · ${d.reason}` : ""}</small></li>)}
                   </ul>
                 )}
                 {items.length > 0 && (

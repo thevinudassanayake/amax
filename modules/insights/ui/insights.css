@@ -35,7 +35,7 @@
 .insights .meter{flex:1;height:8px;border-radius:8px;background:var(--sunken);overflow:hidden;min-width:90px}
 .insights .meter i{display:block;height:100%;border-radius:8px}
 .insights .risk{display:flex;align-items:center;gap:10px}
-.insights .opp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.insights .opp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
 .insights .tcard{background:var(--sunken);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .insights .tcard .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-right:34px}
 .insights .tcard p{margin:0;font-weight:600;font-size:14.5px;line-height:1.35}

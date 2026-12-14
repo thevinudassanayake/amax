@@ -41,10 +41,10 @@ describe("213 Opportunities cards show their evidence", () => {
   });
 
   it("AC10 a Bench card names the free people and the confirmed deals with their reasons, and a viewer without People or Finance read sees neither names nor values", () => {
-    const data = { foot: "1 open deal need these skills · Margin potential: Low", fit: 2, margin: marginOf([deal("PS-0137", "Support retainer", "negotiation", 96_000)]), people: [{ name: "Asha P.", skills: [".NET"] }], peopleMore: 1,
+    const data = { foot: "1 open deal needs these skills · Margin potential: Low", fit: 2, margin: marginOf([deal("PS-0137", "Support retainer", "negotiation", 96_000)]), people: [{ name: "Asha P.", skills: [".NET"] }], peopleMore: 1,
       dealList: [{ number: "PS-0137", title: "Support retainer", stage: "negotiation", valueUsd: 96_000, href: "/presales/o/PS-0137", client: "Fabrikam", reason: "needs the same .NET skills", people: ["Asha P."] }] };
     const html = renderToStaticMarkup(createElement(Opportunities, { items: [ref({ key: "bench:2027-01", data })], horizon: "90d" }));
-    expect(text(html)).toContain("Support retainer (PS-0137) Fabrikam, negotiation, fits Asha P.. needs the same.NET skills");
+    expect(text(html)).toContain("Support retainer (PS-0137) Fabrikam, negotiation, fits Asha P. · needs the same.NET skills");
     expect(text(html)).toContain("Asha P..NET");
     const plain = withoutNames(withoutMoney(ref({ data })));
     expect(JSON.stringify(plain.data)).not.toMatch(/Asha|96000|96,000|valueUsd/);
@@ -65,7 +65,7 @@ describe("213 World trends and the blocks' explanations", () => {
 
   it("AC6 AC11 AC12 a trend row shows its tag, the people and the open deals counted by code, the explanation and its pin; No trends yet shows only when there are none", () => {
     const html = renderToStaticMarkup(createElement(Trends, { trends: [trend({ verdict: "take-on", people: { bench: 3, total: 9 }, deals: [{ number: "PS-0139", title: "Data platform, phase 2" }] })], horizon: "90d" }));
-    expect(text(html)).toContain("Take on Agent platforms in the enterprise Four articles say banks are buying agent platforms. 3 on the bench · 9 in total with these skills Open deals that fit: Data platform, phase 2 (PS-0139)");
+    expect(text(html)).toContain("Take on Agent platforms in the enterprise Four articles say banks are buying agent platforms. 3 free in the next 6 months · 9 in total with these skills Open deals that fit: Data platform, phase 2 (PS-0139)");
     expect(html).toContain('<a href="/presales/o/PS-0139">');
     expect(text(html)).toContain("How this list is made.");
     expect(html).not.toContain("No trends yet");

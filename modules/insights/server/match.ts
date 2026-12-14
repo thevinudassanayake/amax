@@ -92,7 +92,7 @@ export function benchCard(c: BenchCandidates, review: BenchReview | null = null)
     return { number: deal.number, title: deal.title, client: deal.client, stage: deal.stage, valueUsd: Number(deal.valueUsd.amount), href: `/presales/o/${deal.number}`, skills, people: fitting.slice(0, NAMED), ...(reasons.has(deal.number) ? { reason: reasons.get(deal.number) } : {}) };
   });
   return { kind: "opportunity", key: `bench:${c.month}`, title: `Bench in ${monthName(c.month)}: match ${c.free.length} to the pipeline`, body, confidence: kept.length ? "medium" : "low", asOf: c.today, scope: c.entity,
-    data: { chip: `Bench in ${monthName(c.month, "short")}`, tone: "warn", fit: c.free.length, foot: [`${kept.length} open deal${kept.length === 1 ? "" : "s"} need these skills`, `Margin potential: ${margin.word}`, demand].filter(Boolean).join(" · "), action: "Match to pipeline", deals: kept.length,
+    data: { chip: `Bench in ${monthName(c.month, "short")}`, tone: "warn", fit: c.free.length, foot: [`${kept.length} open deal${kept.length === 1 ? " needs" : "s need"} these skills`, `Margin potential: ${margin.word}`, demand].filter(Boolean).join(" · "), action: "Match to pipeline", deals: kept.length,
       ...(line && lineOk(line, [c.free.length, kept.length]) ? { line } : {}), people: peopleList, peopleMore: Math.max(0, c.free.length - peopleList.length), dealList, margin, reviewed: review !== null,
       ...(c.quarters.length ? { spark: c.quarters } : {}) }, sources };
 }
