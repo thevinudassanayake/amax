@@ -37,8 +37,8 @@ export async function writePosition(tx: Tx, ctx: ServiceContext, today: string) 
   const sources = [...voice.counted.map((a) => ({ label: `${a.site}: ${a.title}`, evidenceRef: a.url })), ...stars.counted.map((r) => ({ label: `${r.site}: ${r.title}`, evidenceRef: r.url }))].slice(0, 12);
   if (!sources.length) return false;
   await writeInsight(tx, ctx, { kind: "market", key: "market:position", title: "How buyers see you", asOf: today, confidence: voice.counted.length >= 10 ? "medium" : "low", sources,
-    body: `${voice.ours} of ${voice.total} mentions in articles by others; ${stars.count} reviews counted.`,
-    data: { shareOfVoice: voice.share, rank: voice.rank, firms: voice.firms, mentions: voice.ours, totalMentions: voice.total, rating: stars.rating, reviews: stars.count,
+    body: `${voice.ours} of ${voice.total} mentions in ${voice.counted.length} articles by others; ${stars.count} reviews counted.`,
+    data: { shareOfVoice: voice.share, rank: voice.rank, firms: voice.firms, mentions: voice.ours, totalMentions: voice.total, articles: voice.counted.length, rating: stars.rating, reviews: stars.count,
       counted: [...voice.counted, ...stars.counted].map((c) => ({ title: c.title, site: c.site, url: c.url })).slice(0, 40), left: [...voice.left, ...stars.left].slice(0, 40), since: addDays(today, -365) } });
   return true;
 }
