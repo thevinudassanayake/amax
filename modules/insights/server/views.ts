@@ -1,6 +1,7 @@
 import type { Viewer } from "@amax/auth";
 import { HORIZONS, type Horizon, type InsightRef } from "../contracts";
 import { withDecisions } from "./decide";
+import { moduleOn } from "./health-scope";
 import { canSwitch, recurringJobs } from "./jobs";
 import { certifications, headcount, pipeline, teamUtilisation } from "./live";
 import { actionsFor } from "./card-actions";
@@ -24,7 +25,7 @@ export async function getInsights(v: Viewer, horizon: Horizon = "90d") {
     const of = (kind: InsightRef["kind"]) => all.filter((i) => i.kind === kind);
     const people = await headcount(tx, v, today);
     const certs = await certifications(tx, people.value.ids, today);
-    const money = seesMoney(v), shownPipeline = await pipeline(tx, v);
+    const money = seesMoney(v), shownPipeline = await pipeline(tx, v, today, money);
     const notes = certs ? [] : ["Learning isn't installed, so certifications aren't counted."];
     return {
       today, horizon, notes,
@@ -32,8 +33,8 @@ export async function getInsights(v: Viewer, horizon: Horizon = "90d") {
       risks: await withDecisions(tx, of("risk")),
       opportunities: (money ? of("opportunity") : of("opportunity").map(withoutMoney)).map((o) => (seesNames(v) ? o : withoutNames(o))).map((o): InsightRef => ({ ...o, data: { ...o.data, actions: actionsFor(o, v) } })),
       trends: of("trend"),
-      talent: { headcount: { ...people, value: { ...people.value, ids: undefined } }, certifications: certs, aiSkills: byKey(of("talent"), "talent:ai-skills"), promoted: byKey(of("talent"), "talent:promotions") },
-      market: { position: byKey(of("market"), "market:position"), win: byKey(of("market"), "market:win-rate"), pipeline: money || !shownPipeline ? shownPipeline : { ...shownPipeline, value: { ...shownPipeline.value, open: null, weighted: null } }, utilisation: await teamUtilisation(tx, v, today) },
+      talent: { headcount: { ...people, value: { ...people.value, ids: undefined } }, certifications: certs, aiSkills: byKey(of("talent"), "talent:ai-skills"), promoted: byKey(of("talent"), "talent:promotions"), careerOn: await moduleOn(tx, "career", "career.history") },
+      market: { position: byKey(of("market"), "market:position"), win: byKey(of("market"), "market:win-rate"), pipeline: shownPipeline, utilisation: await teamUtilisation(tx, v, today) },
       jobs: await recurringJobs(v), canSwitch: canSwitch(v),
     };
   });
