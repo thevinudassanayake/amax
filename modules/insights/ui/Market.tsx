@@ -4,7 +4,7 @@ import type { Insights } from "../server/views";
 import { num, Src, Stat } from "./parts";
 import "./market.css";
 
-const usd = (amount: string) => `$${Math.round(Number(amount)).toLocaleString("en-US")}`;
+const usd = (amount: string | null) => (amount === null ? "–" : `$${Math.round(Number(amount)).toLocaleString("en-US")}`);
 type Row = { title: string; site?: string; why?: string };
 const rows = (v: unknown) => (Array.isArray(v) ? (v as Row[]) : []);
 
