@@ -1,5 +1,4 @@
 import { sql } from "drizzle-orm";
-import "./dns";
 import { beforeAll, describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
 import { configureAi } from "@amax/ai";

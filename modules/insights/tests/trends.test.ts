@@ -1,5 +1,4 @@
 import { describe, expect, it, beforeAll } from "vitest";
-import "./dns";
 import { hasDb } from "@amax/db/testdb";
 import { configureAi } from "@amax/ai";
 import { fakeProvider } from "@amax/ai/fake";

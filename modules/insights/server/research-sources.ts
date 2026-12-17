@@ -35,6 +35,17 @@ export type Item = { title: string; link: string };
 const plain = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
 const httpsOr = (link: string | undefined, page: string) => (link && /^https:\/\/\S+$/.test(link.trim()) ? link.trim() : page);
 
+/** The hits of a json body, or null when the body is not an object with a hits array. */
+function hitsOf<T>(body: string): T[] | null {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const hits = (parsed as { hits?: unknown } | null)?.hits;
+    return Array.isArray(hits) ? (hits as T[]) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The same items as itemsOf, in the same order, each with its title and link (the source page when the item has none). */
 export function itemRefs(source: Source, body: string): Item[] {
   if (source.kind === "rss") {
@@ -43,22 +54,14 @@ export function itemRefs(source: Source, body: string): Item[] {
       link: httpsOr(rssLink(item), source.page),
     }));
   }
-  try {
-    return ((JSON.parse(body).hits ?? []) as { title?: string; url?: string; objectID?: string }[]).map((h) => ({
-      title: String(h.title ?? source.name).slice(0, 200),
-      link: httpsOr(h.url ?? (h.objectID ? `https://news.ycombinator.com/item?id=${h.objectID}` : undefined), source.page),
-    }));
-  } catch {
-    return [];
-  }
+  return (hitsOf<{ title?: string; url?: string; objectID?: string }>(body) ?? []).map((h) => ({
+    title: String(h.title ?? source.name).slice(0, 200),
+    link: httpsOr(h.url ?? (h.objectID ? `https://news.ycombinator.com/item?id=${h.objectID}` : undefined), source.page),
+  }));
 }
 
 /** The text of each item, or null when the body is not what the source kind promises. */
 export function itemsOf(source: Source, body: string): string[] | null {
   if (source.kind === "rss") return !isFeed(body) ? null : body.split(/<item[\s>]/i).slice(1).map((item) => item.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " "));
-  try {
-    return ((JSON.parse(body).hits ?? []) as { title?: string; story_text?: string }[]).map((h) => `${h.title ?? ""} ${h.story_text ?? ""}`);
-  } catch {
-    return null;
-  }
+  return hitsOf<{ title?: string; story_text?: string }>(body)?.map((h) => `${h.title ?? ""} ${h.story_text ?? ""}`) ?? null;
 }

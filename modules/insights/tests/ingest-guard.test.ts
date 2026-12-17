@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { answers } from "./dns";
+import { vi } from "vitest";
+import { publicAddress } from "../server/address";
+import { pinnedLookup, resolver } from "../server/pinned-fetch";
 import { guardedFetch, publicHttps, type Fetcher } from "../server/fetch-guard";
 import { fetchPages, verified } from "../server/market-agent";
 import { parseNews, readNews } from "../server/news";
@@ -25,31 +27,6 @@ describe("the fetch guard", () => {
     const safe: Fetcher = async (url) => { seen.push(url); return seen.length === 1 ? { ok: false, status: 301, headers: { get: () => "/b" }, text: async () => "" } : { ok: true, text: async () => "done" }; };
     expect(await (await guardedFetch(safe, "https://news.example.com/a", init())).text()).toBe("done");
     expect(seen).toEqual(["https://news.example.com/a", "https://news.example.com/b"]);
-  });
-});
-
-describe("the fetch guard resolves every hop", () => {
-  const fetcher: Fetcher = async () => ({ ok: true, text: async () => "done" });
-  it.each([
-    ["loopback", ["127.0.0.1"]], ["private 10.x", ["10.1.2.3"]], ["private 192.168", ["192.168.0.9"]], ["link-local metadata", ["169.254.169.254"]], ["CGNAT", ["100.64.0.1"]], ["multicast", ["224.0.0.1"]],
-    ["unspecified", ["0.0.0.0"]], ["IPv6 loopback", ["::1"]], ["IPv6 unspecified", ["::"]], ["IPv6 ULA", ["fd12:3456::1"]], ["IPv6 link-local", ["fe80::1"]], ["IPv6 multicast", ["ff02::1"]],
-    ["IPv4-mapped loopback", ["::ffff:127.0.0.1"]], ["IPv4-mapped hex", ["::ffff:7f00:1"]], ["public mixed with private", ["93.184.216.34", "10.0.0.5"]], ["no answer", []],
-  ])("a public name resolving to %s is refused", async (_n, addrs) => {
-    answers({ "news.example.com": addrs });
-    await expect(guardedFetch(fetcher, "https://news.example.com/a", init())).rejects.toThrow(/blocked/);
-  });
-
-  it.each([["public v4", ["93.184.216.34"]], ["public v6", ["2606:2800:220:1::1"]], ["both", ["93.184.216.34", "2606:2800:220:1::1"]]])("a name resolving to %s is fetched", async (_n, addrs) => {
-    answers({ "news.example.com": addrs });
-    expect((await guardedFetch(fetcher, "https://news.example.com/a", init())).url).toBe("https://news.example.com/a");
-  });
-
-  it("a redirect to a public-looking name that resolves to the metadata address is refused, and the final URL is returned for a safe one", async () => {
-    answers({ "evil.example.com": ["169.254.169.254"] });
-    const to = (u: string): Fetcher => async (at) => (at === "https://news.example.com/list" ? { ok: false, status: 302, headers: { get: () => u }, text: async () => "" } : { ok: true, text: async () => "x" });
-    await expect(guardedFetch(to("https://evil.example.com/meta"), "https://news.example.com/list", init())).rejects.toThrow(/blocked/);
-    expect((await guardedFetch(to("https://www.news.example.com/en/list"), "https://news.example.com/list", init())).url).toBe("https://www.news.example.com/en/list");
-    answers({});
   });
 });
 
@@ -94,7 +71,7 @@ describe("failed sources are told apart from empty ones", () => {
     expect([read.items.length, read.dropped, read.items[0].title, read.items[499].title]).toEqual([500, 100, "T599", "T100"]);
   });
 
-  it.each([["json", "<html>nope</html>", null], ["json", "{\"hits\":[{\"title\":\"a\"}]}", ["a "]], ["rss", "<rss></rss>", []]] as const)("%s body %s", (kind, body, items) => {
+  it.each([["json", "<html>nope</html>", null], ["json", "{}", null], ["json", "{\"error\":\"rate limited\"}", null], ["json", "{\"hits\":null}", null], ["json", "{\"hits\":\"x\"}", null], ["json", "null", null], ["json", "[]", null], ["json", "{\"hits\":[]}", []], ["json", "{\"hits\":[{\"title\":\"a\"}]}", ["a "]], ["rss", "<rss></rss>", []]] as const)("%s body %s", (kind, body, items) => {
     expect(itemsOf({ name: "S", url: "u", page: "p", kind }, body)).toEqual(items);
   });
 });
@@ -113,5 +90,45 @@ describe("links on an approved page", () => {
     expect(page.text).toContain("Lumen Labs wins award [https://news.example/story-1?a=1&b=2]");
     const found = (url: string) => ({ type: "article", url, title: "t", publishedOn: "2026-10-12", firms: ["Lumen Labs"], writer: "other" });
     expect(verified([found("https://news.example/story-1?a=1&b=2"), found("https://evil.example/z")], [page], ["Lumen Labs"]).map((f) => f.url)).toEqual(["https://news.example/story-1?a=1&b=2"]);
+  });
+});
+
+describe("the address classifier", () => {
+  it.each([
+    "0.1.2.3", "10.0.0.1", "100.64.0.1", "100.127.255.255", "127.0.0.1", "169.254.169.254", "172.16.0.1", "172.31.255.255", "192.0.0.8", "192.0.2.1", "192.88.99.1", "192.168.1.1",
+    "198.18.0.1", "198.19.255.255", "198.51.100.7", "203.0.113.9", "224.0.0.1", "239.255.255.255", "240.0.0.1", "255.255.255.255",
+    "::", "::1", "::a9fe:a9fe", "::1.2.3.4", "::ffff:127.0.0.1", "::ffff:7f00:1", "::ffff:8.8.8.8", "64:ff9b::a9fe:a9fe", "64:ff9b::8.8.8.8", "64:ff9b:1::1", "64:ff9b:1:ffff::1",
+    "2002:a9fe:a9fe::", "2002:808:808::1", "2001::1", "2001:0:4136:e378:8000:63bf:3fff:fdd2", "fc00::1", "fd12:3456::1", "fe80::1", "febf::1", "ff02::1", "100::1", "2001:db8::1",
+  ])("%s is not public", (ip) => expect(publicAddress(ip)).toBe(false));
+
+  it.each(["8.8.8.8", "93.184.216.34", "100.63.255.255", "100.128.0.1", "172.15.0.1", "172.32.0.1", "192.0.1.1", "198.17.0.1", "198.20.0.1", "223.255.255.255", "2606:2800:220:1::1", "2a00:1450:4009:81f::200e", "2001:4860:4860::8888", "2001:db9::1", "100:0:0:1::1", "64:ff9a::1"])("%s is public", (ip) =>
+    expect(publicAddress(ip)).toBe(true));
+
+  it.each(["", "not-an-ip", "1.2.3", "1:2:3", "1::2::3", "12345::1"])("%j is refused", (ip) => expect(publicAddress(ip)).toBe(false));
+});
+
+describe("the connect-time lookup", () => {
+  const ask = (host: string, all = false) => new Promise<{ error: NodeJS.ErrnoException | null; address: unknown; family?: number }>((done) =>
+    (pinnedLookup as (h: string, o: { all: boolean }, cb: (e: NodeJS.ErrnoException | null, a: unknown, f?: number) => void) => void)(host, { all }, (error, address, family) => done({ error, address, family })));
+  const answer = (...addresses: string[]) => vi.spyOn(resolver, "all").mockResolvedValue(addresses.map((address) => ({ address, family: address.includes(":") ? 6 : 4 })));
+
+  it.each([["loopback", ["127.0.0.1"]], ["metadata", ["169.254.169.254"]], ["IPv6 loopback", ["::1"]], ["IPv4-compatible", ["::a9fe:a9fe"]], ["NAT64", ["64:ff9b::a9fe:a9fe"]], ["6to4", ["2002:a9fe:a9fe::"]],
+    ["public mixed with private", ["93.184.216.34", "10.0.0.5"]], ["private listed after a public IPv6", ["2606:2800:220:1::1", "192.168.0.9"]], ["no answer", []]])("a public name answering %s is refused", async (_n, addresses) => {
+    answer(...addresses);
+    for (const all of [false, true]) {
+      const got = await ask("news.example.com", all);
+      expect(got.error?.message).toMatch(/blocked/);
+    }
+  });
+
+  it("hands the socket an address it validated, one or all of them", async () => {
+    answer("93.184.216.34", "2606:2800:220:1::1");
+    expect(await ask("news.example.com")).toEqual({ error: null, address: "93.184.216.34", family: 4 });
+    expect((await ask("news.example.com", true)).address).toEqual([{ address: "93.184.216.34", family: 4 }, { address: "2606:2800:220:1::1", family: 6 }]);
+  });
+
+  it("passes a failed resolution on as an error", async () => {
+    vi.spyOn(resolver, "all").mockRejectedValue(Object.assign(new Error("not found"), { code: "ENOTFOUND" }));
+    expect((await ask("nowhere.example.com")).error?.message).toBe("not found");
   });
 });

@@ -71,7 +71,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
                 {margin && <Margin o={o} m={margin} />}
                 {deals.length > 0 && (
                   <ul className="dl" aria-label="Deals that really need these skills">
-                    {deals.map((d) => <li key={d.number} className="pinnable"><a href={d.href}>{d.title} ({d.number})</a><small>{d.client ? `${d.client}, ` : ""}{d.stage}{d.people?.length ? `, fits ${d.people.join(", ")}` : ""}{d.reason ? ` · ${d.reason}` : ""}</small>{d.id ? <PinButton pin={{ label: `${d.number} ${d.title}`, tool: "get_opportunity", args: { opportunityId: d.id } }} /> : <small className="muted">Refresh to pin</small>}</li>)}
+                    {deals.map((d) => <li key={d.number} className="pinnable"><a href={d.href}>{d.title} ({d.number})</a><small>{d.client ? `${d.client}, ` : ""}{d.stage}{d.people?.length ? `, fits ${d.people.join(", ")}` : ""}{d.reason ? ` · ${d.reason}` : ""}</small>{d.id ? <PinButton pin={{ label: `${d.number} ${d.title}`, tool: "get_opportunity", args: { opportunityId: d.id } }} /> : <small className="muted">Pinnable after the next match run</small>}</li>)}
                   </ul>
                 )}
                 {items.length > 0 && (
@@ -82,7 +82,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
                 )}
                 {people.length > 0 && (
                   <Evidence label="Show who is free">
-                    <ul>{people.map((p) => <li key={p.id ?? p.name} className="pinnable"><span /><span>{p.name} <span className="muted">{p.skills.join(", ") || "no skill recorded"}</span></span>{p.id ? <PinButton pin={{ label: p.name, tool: "get_person", args: { personId: p.id } }} /> : <small className="muted">Refresh to pin</small>}</li>)}</ul>
+                    <ul>{people.map((p) => <li key={p.id ?? p.name} className="pinnable"><span /><span>{p.name} <span className="muted">{p.skills.join(", ") || "no skill recorded"}</span></span>{p.id ? <PinButton pin={{ label: p.name, tool: "get_person", args: { personId: p.id } }} /> : <small className="muted">Pinnable after the next match run</small>}</li>)}</ul>
                     {Number(o.data.peopleMore ?? 0) > 0 && <p className="rv">and {String(o.data.peopleMore)} more</p>}
                   </Evidence>
                 )}

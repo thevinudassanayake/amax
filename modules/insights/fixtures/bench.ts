@@ -1,17 +1,18 @@
 import type { Tx } from "@amax/db";
-import type { contextFor } from "@amax/core/server";
-import { listPeople } from "@amax/hr/contracts";
-import { getOpportunityRef } from "@amax/presales/contracts";
+import type { Viewer } from "@amax/auth";
+import { benchCandidates, benchCard } from "../server/match";
 
-const DEAL = "PS-0139";
+const MONTH = "2027-01";
 
-/** The seeded Bench card's deal and free people, read from the demo records so each row can be pinned by id. */
-export async function benchRows(tx: Tx, ctx: ReturnType<typeof contextFor.job>) {
-  const deal = await getOpportunityRef(tx, DEAL);
-  const people = (await listPeople(tx, ctx, { status: ["active"] })).slice(0, 3);
-  return {
-    people: people.map((p) => ({ id: p.id, name: p.name, skills: p.title ? [p.title] : [] })),
-    peopleMore: 0,
-    dealList: deal ? [{ id: deal.id, number: deal.number, title: deal.title, client: deal.client, stage: deal.stage, valueUsd: Number(deal.valueUsd.amount), href: `/presales/o/${deal.number}`, skills: [], people: [], reason: "An open deal in the demo pipeline" }] : [],
-  };
+const reader = (tenantId: string): Viewer => ({
+  tenantId, userId: "00000000-0000-4000-8000-000000000015", name: "Insights fixtures", email: "", assignments: [{ role: "Admin", legalEntityIds: null, departments: null }],
+  actualRoles: ["Admin"], managedProjects: [], assignedProjects: [], reports: [],
+});
+
+/** The seeded Bench card, worked out from the demo records the way the weekly match does (read as a demo Admin that never signs in), so its words and lists agree and each row pins by id. */
+export async function benchRows(tx: Tx, tenantId: string, today: string) {
+  const found = await benchCandidates(tx, reader(tenantId), MONTH, today);
+  if (!found) return null;
+  const { title, body, confidence, data } = benchCard(found);
+  return { title, body, confidence, data: { demo: true, ...data } };
 }

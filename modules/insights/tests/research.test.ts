@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import "./dns";
 import { hasDb } from "@amax/db/testdb";
 import { withTenant } from "@amax/db";
 import { monthOutlook } from "@amax/allocations/contracts";

@@ -6,17 +6,17 @@ import { startWorkflow } from "@amax/workflows";
 import { JOBS } from "../contracts";
 
 const thisHour = () => new Date().toISOString().slice(0, 13);
-const FINISHED = ["completed", "failed", "cancelled"];
 
+/** An event dedupes only against a run that has not started reading; otherwise it queues one run, keyed by how many runs the hour already holds. */
 const refreshOn = (id: string, event: string, counts: (payload: Record<string, unknown>) => boolean): EventHandlerDef => ({
   id, event,
   async handle({ tx, tenantId, event: e }) {
     if (!counts(e.payload)) return;
     const prefix = `${JOBS.briefing}:refresh:${thisHour()}`;
-    const finished = sql.join(FINISHED.map((f) => sql`${f}`), sql`, `);
-    const [{ done, active }] = await tx.execute(sql`select count(*) filter (where status in (${finished}))::int as done, count(*) filter (where status not in (${finished}))::int as active
-      from workflows.run where workflow = ${JOBS.briefing} and key like ${`${prefix}:%`}`);
-    await startWorkflow(tenantId, JOBS.briefing, {}, { tx, key: active ? `${prefix}:next:${done}` : `${prefix}:${done}`, startedBy: "insights" });
+    const [{ total, waiting }] = await tx.execute(sql`select count(*)::int as total, count(*) filter (where status = 'running' and lease is null and not exists (select 1 from workflows.step s where s.run_id = r.id))::int as waiting
+      from workflows.run r where workflow = ${JOBS.briefing} and key like ${`${prefix}:%`}`);
+    if (waiting) return;
+    await startWorkflow(tenantId, JOBS.briefing, {}, { tx, key: `${prefix}:${total}`, startedBy: "insights" });
   },
 });
 

@@ -20,6 +20,6 @@ describe.each(CASES)("R3 each deal and free person on a Bench card is pinned by 
     const html = renderToStaticMarkup(createElement(Opportunities, { items: [card(deal, person)], horizon: "30d" }));
     const found = [...html.matchAll(/data-pin="([^"]+)"/g)].map((m) => JSON.parse(m[1].replaceAll("&quot;", '"'))).filter((p) => p.tool === "get_opportunity" || p.tool === "get_person");
     expect(found.map((p) => ({ tool: p.tool, args: p.args }))).toEqual(pins);
-    expect(html.match(/Refresh to pin/g)?.length ?? 0).toBe(pins.length ? 0 : 2);
+    expect(html.match(/Pinnable after the next match run/g)?.length ?? 0).toBe(pins.length ? 0 : 2);
   });
 });
