@@ -4,7 +4,7 @@ import { hasDb } from "@amax/db/testdb";
 import { withTenant } from "@amax/db";
 import { configureAi } from "@amax/ai";
 import { fakeProvider } from "@amax/ai/fake";
-import { BRIEFING_KIND, writeBriefing } from "../server/agents";
+import { BRIEFING_EVENTS, BRIEFING_KIND, writeBriefing } from "../server/agents";
 import { recentEvents } from "../server/events";
 import type { Insights } from "../server/views";
 import { sharedDb, T } from "./db";
@@ -30,6 +30,6 @@ describe.skipIf(!hasDb)("208 the briefing reads recent events (Postgres)", () =>
     expect(JSON.stringify(provider.calls[0].messages[0])).toContain(rollback.title);
     const out = await db.call<Insights>("maya", "get_insights", {});
     expect(out.briefing.map((b) => [b.title, b.sources])).toEqual([[rollback.title, rollback.sources]]);
-    expect(await db.q(sql`select 1 from insights.insight where kind = 'briefing' and (data->>'signals')::int >= ${events.length}`)).not.toHaveLength(0);
+    expect(await db.q(sql`select 1 from insights.insight where kind = 'briefing' and (data->>'signals')::int >= ${events.filter((e) => BRIEFING_EVENTS.test(e.title)).length}`)).not.toHaveLength(0);
   }, 180_000);
 });
