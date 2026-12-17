@@ -24,8 +24,8 @@ export function Talent({ t, horizon, today }: { t: Insights["talent"]; horizon: 
       <div className="split three">
         <Stat k="Attrition, 12 months" value={h.attrition === null ? "–" : `${h.attrition}%`} note={<span className="muted small">{h.leavers} left in 12 months</span>} pin={pin("Attrition, 12 months")} />
         {t.promoted
-          ? <Stat k="Promoted this year" value={String(num(t.promoted.data.count))} how="People whose grade changed from Jan 1 to today, from Career." note={<span className="muted small">{num(t.promoted.data.share)}% of people</span>} pin={<PinButton pin={insightPin(t.promoted)} />} />
-          : <Stat k="Promoted this year" value="–" how="People whose grade changed from Jan 1 to today, from Career." note={<span className="muted small">{t.careerOn ? "Not worked out yet" : "Career isn't installed"}</span>} pin={pin("Promoted this year")} />}
+          ? <Stat k="Promoted this year" value={String(num(t.promoted.data.count))} how="People who moved to a higher grade on the same ladder (for example E4 to E5) from Jan 1 to today, from Career." note={<span className="muted small">{num(t.promoted.data.share)}% of people</span>} pin={<PinButton pin={insightPin(t.promoted)} />} />
+          : <Stat k="Promoted this year" value="–" how="People who moved to a higher grade on the same ladder (for example E4 to E5) from Jan 1 to today, from Career." note={<span className="muted small">{t.careerOn ? "Not worked out yet" : "Career isn't installed"}</span>} pin={pin("Promoted this year")} />}
         <Stat k="Certifications" value={c ? String(c.valid) : "–"} note={<span className="muted small">{c ? `${c.expiring} expire soon` : "Learning isn't installed"}</span>} pin={pin("Certifications")} />
       </div>
       {t.promoted && <Src sources={[...t.promoted.sources, ...(t.certifications?.sources ?? [])]} confidence={t.promoted.confidence} asOf={t.promoted.asOf} />}

@@ -10,7 +10,8 @@ const rows = (v: unknown) => (Array.isArray(v) ? (v as Row[]) : []);
 
 export function Market({ m, horizon }: { m: Insights["market"]; horizon: string }) {
   const p = m.position, w = m.win, live = m.pipeline;
-  const won = live ? live.value.won : w ? num(w.data.won) : 0, closed = won + (live ? live.value.lost : w ? num(w.data.lost) : 0), rate = closed > 0 ? Math.round((won / closed) * 100) : null;
+  const src = w ? { won: num(w.data.won), lost: num(w.data.lost) } : live ? live.value : { won: 0, lost: 0 };
+  const won = src.won, closed = won + src.lost, rate = w && typeof w.data.winRate === "number" ? w.data.winRate : closed > 0 ? Math.round((won / closed) * 100) : null;
   const peers = Array.isArray(p?.data.peers) ? (p!.data.peers as [string, number][]) : [];
   const voice = p && p.data.shareOfVoice != null && p.data.rank != null, stars = p && p.data.rating != null, delta = w?.data.delta;
   const counted = rows(p?.data.counted), left = rows(p?.data.left);
@@ -19,10 +20,10 @@ export function Market({ m, horizon }: { m: Insights["market"]; horizon: string 
       <div className="card-head"><h2 id="market-title">Market position</h2><PinButton pin={viewPin("Market position", horizon)} /></div>
       <div className="split three">
         <Stat k="Win rate" value={rate === null ? "–" : `${rate}%`} how="Won ÷ (won + lost) deals closed from Jan 1 to today, from Presales."
-          note={<span className="muted small">{rate === null ? "No closed deals yet" : `${won} of ${closed} closed deals won`}{typeof delta === "number" && <> · <span className="up">{delta >= 0 ? "↑" : "↓"} {Math.abs(delta)} pts</span></>}</span>}
+          note={<span className="muted small">{closed === 0 ? "No closed deals yet" : `${won} of ${closed} closed deals won`}{typeof delta === "number" && <> · <span className="up">{delta >= 0 ? "↑" : "↓"} {Math.abs(delta)} pts</span></>}</span>}
           pin={<PinButton pin={w ? insightPin(w) : viewPin("Win rate", horizon)} />} />
         <Stat k="Share of voice" value={voice ? `${num(p!.data.shareOfVoice)}%` : "–"} how="Our mentions ÷ all firms' mentions in articles by others, last 12 months. Our own articles and a competitor's own site are left out."
-          note={<span className="muted small">{voice ? `${num(p!.data.mentions)} of ${num(p!.data.totalMentions)} mentions, counted in ${num(p!.data.articles)} articles by others · rank ${num(p!.data.rank)} of ${num(p!.data.firms)} firms` : p ? `No mention of us counted yet, among ${num(p.data.totalMentions)} mentions of all firms` : "Not measured yet"}</span>} pin={<PinButton pin={p ? insightPin(p) : viewPin("Share of voice", horizon)} />} />
+          note={<span className="muted small">{voice ? `${num(p!.data.mentions)} of ${num(p!.data.totalMentions)} mentions, counted in ${num(p!.data.articles)} articles by others · rank ${num(p!.data.rank)} of ${num(p!.data.firms)} firms` : p?.data.hasUs === true ? `No mention of us counted yet, among ${num(p.data.totalMentions)} mentions of all firms` : "Not measured yet: mark which firm is us"}</span>} pin={<PinButton pin={p ? insightPin(p) : viewPin("Share of voice", horizon)} />} />
         <Stat k="Review rating" value={stars ? String(num(p!.data.rating)) : "–"} how="Average of the stars of public reviews. A review we wrote and a review with no stars are left out."
           note={<span className="muted small">{stars ? `${num(p!.data.reviews)} reviews` : "Not measured yet"}</span>} pin={<PinButton pin={p ? insightPin(p) : viewPin("Review rating", horizon)} />} />
       </div>

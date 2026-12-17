@@ -9,10 +9,10 @@ export type { PinRef };
 /** `quiet` (106): the intent opens chat without its "tell me the details" line, so the page's suggestions lead. */
 export const openChat = (detail: { pin?: PinRef; intent?: string; prompt?: string; quiet?: boolean; take?: string }) => window.dispatchEvent(new CustomEvent("amax:chat", { detail }));
 
-export function PinButton({ pin, inline, quiet }: { pin: PinRef; inline?: boolean; quiet?: boolean }) {
+export function PinButton({ pin, inline }: { pin: PinRef; inline?: boolean }) {
   return (
     <button type="button" className={inline ? "pin inline" : "pin"} aria-label={`Add ${pin.label} to chat`} data-pin={JSON.stringify(pin)}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); openChat({ pin, quiet }); }}>
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); openChat({ pin }); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
     </button>
   );

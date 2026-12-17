@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { defineService } from "@amax/core/server";
-import { saveNews } from "./news";
+import { MAX_NEWS_SAVED, saveNews } from "./news";
 import { by } from "./read";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -10,7 +10,7 @@ const NewsInput = z.object({
 });
 
 export const recordNews = defineService({
-  name: "insights.news.record", action: "insights:record", resource: "insights.news_item", input: z.object({ items: z.array(NewsInput).max(500) }),
+  name: "insights.news.record", action: "insights:record", resource: "insights.news_item", input: z.object({ items: z.array(NewsInput).max(MAX_NEWS_SAVED) }),
   async run(tx, a, ctx) {
     await saveNews(tx, ctx.tenantId, by(ctx), a.items);
     return { result: { received: a.items.length }, resourceId: ctx.tenantId, after: { items: a.items.length } };

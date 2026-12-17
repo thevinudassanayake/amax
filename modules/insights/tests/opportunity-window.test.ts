@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "./dns";
 import { hasDb } from "@amax/db/testdb";
 import { createElement } from "react";
 import { matchSkills } from "../server/match";

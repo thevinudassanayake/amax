@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import "./dns";
 import { describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
 import { writeFacts } from "../server/facts-job";
@@ -31,6 +32,16 @@ describe.skipIf(!hasDb)("212 the daily job writes the figures by code (Postgres)
     const view = await db.call<Insights>("maya", "get_insights", {});
     expect(view.market.position?.sources.length).toBeGreaterThan(0);
     expect([view.market.position?.confidence, view.market.win?.asOf]).toEqual([expect.stringMatching(/high|medium|low/), "2026-10-16"]);
+  }, 120_000);
+
+  it.each([[true, "a firm is marked as us"], [false, "no firm is marked as us"]])("the position records hasUs=%s when %s", async (has) => {
+    const db = use();
+    const tenant = (await db.q(sql`select id from core.tenant`))[0].id as string;
+    if (!has) await db.t.owner`update insights.firm set is_us = false`;
+    await writeFacts(tenant, step, offline);
+    const [pos] = await live(db, "market:position");
+    expect(pos.hasUs).toBe(has);
+    if (!has) expect(pos.rank).toBeNull();
   }, 120_000);
 
   it("AC9 the demo holds 30 fictional articles and 12 fictional reviews, all marked", async () => {

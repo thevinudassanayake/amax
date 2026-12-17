@@ -28,6 +28,8 @@ describe.skipIf(!hasDb)("209 AC9 settings (Postgres)", () => {
     expect((await db.q(sql`select opportunity from insights.settings`))[0].opportunity).toMatchObject({ dealsShown: 2, terms: { Rust: ["rust"] } });
     await Promise.all([db.call("maya", "set_opportunity_settings", { dealsShown: 7 }), db.call("maya", "set_opportunity_settings", { marginLimits: { high: 90000, medium: 30000 } })]);
     expect((await db.q(sql`select opportunity from insights.settings`))[0].opportunity).toMatchObject({ dealsShown: 7, marginLimits: { high: 90000, medium: 30000 }, terms: { Rust: ["rust"] } });
+    const actions = (await db.q(sql`select distinct action from core.audit_event where action like '%settings.opportunity'`)).map((r) => r.action);
+    expect(actions).toEqual(["insights.settings.opportunity"]);
     expect(SOURCES.length).toBeGreaterThan(0);
     expect(typeof opportunitySettings).toBe("function");
     await expect(db.call("nimal", "set_opportunity_settings", { dealsShown: 9 })).rejects.toThrow(/forbidden/);

@@ -31,7 +31,7 @@ export async function opportunitySettings(tx: Tx): Promise<OpportunitySettings> 
 }
 
 export const setOpportunitySettings = defineService({
-  name: "settings.opportunity", action: ADMIN, resource: "insights.settings", input: OpportunityInput,
+  name: "insights.settings.opportunity", action: ADMIN, resource: "insights.settings", input: OpportunityInput,
   async run(tx, a, ctx) {
     const [prior] = await tx.execute(sql`select opportunity from insights.settings`);
     const before = (prior?.opportunity ?? null) as Record<string, unknown> | null;

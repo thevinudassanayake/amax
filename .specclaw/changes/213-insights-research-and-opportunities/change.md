@@ -39,7 +39,7 @@ World trends to act on lists up to five rows: a tag, the title, a plain sentence
 9. **AC-9** Margin potential on a card reads "<level> (Presales: <deals>)", naming each deal counted with its number as a link, its stage and its value in USD (the first three, then "and N more"). With no open deal it reads "Low (Presales: no open deal needs this skill)". Under it a plain line says what the level means. A test with one 96,000 deal in negotiation gives "Low (Presales: Support retainer, PS-0137, negotiation, 96,000 USD)".
 10. **AC-10** A Bench card names the free people and the deals the agent confirmed as needing their skills, each with the reason, and the number of people and deals shown equals the verified ones.
 11. **AC-11** The World trends, Opportunities and Bench blocks say in plain words how their content is made, every trend row and card has its pin, and they read cleanly on desktop and on a 390 px phone with no sideways scroll, in light and dark themes, by keyboard, with AA contrast and reduced motion respected, using the same few components as the other blocks of this work; checked against the mock by eye.
-12. **AC-12** Draft offering, Match to pipeline and the other card buttons and pins are unchanged, and nothing already on the Insights page is removed or moved. "No trends yet" shows only when there are none.
+12. **AC-12** Draft offering, Match to pipeline and the other card buttons and pins are unchanged, and nothing already on the Insights page is removed or moved. "No trends yet" shows only when there are none. **Exception (product owner, 14 Dec 2026):** the pipeline-by-stage panel was removed from Market position at the owner's request (commit 90fdcebe); see 212 AC-10.
 
 ## Tasks
 

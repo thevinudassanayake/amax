@@ -1,4 +1,4 @@
-import { rssLink } from "./rss";
+import { isFeed, rssLink } from "./rss";
 
 /** Where a public item comes from: a job post or a news article. A source without a type is read as jobs. */
 export type ItemType = "job" | "news";
@@ -55,7 +55,7 @@ export function itemRefs(source: Source, body: string): Item[] {
 
 /** The text of each item, or null when the body is not what the source kind promises. */
 export function itemsOf(source: Source, body: string): string[] | null {
-  if (source.kind === "rss") return body.split(/<item[\s>]/i).slice(1).map((item) => item.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " "));
+  if (source.kind === "rss") return !isFeed(body) ? null : body.split(/<item[\s>]/i).slice(1).map((item) => item.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " "));
   try {
     return ((JSON.parse(body).hits ?? []) as { title?: string; story_text?: string }[]).map((h) => `${h.title ?? ""} ${h.story_text ?? ""}`);
   } catch {

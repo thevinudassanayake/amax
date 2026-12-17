@@ -13,8 +13,10 @@ const refreshOn = (id: string, event: string, counts: (payload: Record<string, u
   async handle({ tx, tenantId, event: e }) {
     if (!counts(e.payload)) return;
     const prefix = `${JOBS.briefing}:refresh:${thisHour()}`;
-    const [{ done }] = await tx.execute(sql`select count(*)::int as done from workflows.run where workflow = ${JOBS.briefing} and key like ${`${prefix}:%`} and status in (${sql.join(FINISHED.map((f) => sql`${f}`), sql`, `)})`);
-    await startWorkflow(tenantId, JOBS.briefing, {}, { tx, key: `${prefix}:${done}`, startedBy: "insights" });
+    const finished = sql.join(FINISHED.map((f) => sql`${f}`), sql`, `);
+    const [{ done, active }] = await tx.execute(sql`select count(*) filter (where status in (${finished}))::int as done, count(*) filter (where status not in (${finished}))::int as active
+      from workflows.run where workflow = ${JOBS.briefing} and key like ${`${prefix}:%`}`);
+    await startWorkflow(tenantId, JOBS.briefing, {}, { tx, key: active ? `${prefix}:next:${done}` : `${prefix}:${done}`, startedBy: "insights" });
   },
 });
 

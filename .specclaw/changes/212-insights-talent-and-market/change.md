@@ -38,7 +38,7 @@ Talent growth shows Promoted this year with its count and share. Market position
 9. **AC-9** The demo holds about 30 fictional articles naming about 8 fictional firms (us among them) and about 12 fictional reviews, all marked fictional. On the demo date the cards show results worked out from them; no market number is typed in code or seed data.
 10. **AC-10** Market position shows an "Open pipeline by stage" panel: every open stage in order, each with its chance, its number of deals, their names, their value and its weighted amount, and a stage with no deal still shows with its standard chance. Totals show the open pipeline and the weighted amount. A test with the three demo deals gives 596,000 open and 280,800 weighted, and the stage rows add up to the totals. **Withdrawn 14 Dec 2026:** the product owner removed the pipeline-by-stage panel from Market position (change 213, commit 90fdcebe); its code, test and mock block are removed.
 11. **AC-11** The panel says in plain words, under it, that weighted = value × chance of winning, that each stage starts at a standard chance, and that an owner can set another. A deal whose chance differs from its stage's standard is marked "set by owner" (Claims copilot at 60% in Proposal); a test covers it. A line shows the deals closed this year, won and lost, that win rate is worked from. **Withdrawn 14 Dec 2026:** the product owner removed the pipeline-by-stage panel from Market position (change 213, commit 90fdcebe); its code, test and mock block are removed.
-12. **AC-12** Every number on Talent growth and Market position (each tile, each stage row) has one plain line under it saying how it is worked out, and a pin that resolves through a read tool to that record or metric. "Show evidence" lists the articles and reviews counted and those left out, with the reason.
+12. **AC-12** Every number on Talent growth and Market position (each tile, each stage row) has one plain line under it saying how it is worked out, and a pin that resolves through a read tool to that record or metric. "Show evidence" lists the articles and reviews counted and those left out, with the reason. **Amended 14 Dec 2026 (product owner):** the panel's stage rows were removed from Market position in change 213 (commit 90fdcebe); the tiles keep their explanation lines and pins.
 13. **AC-13** The blocks read cleanly on desktop and on a 390 px phone with no sideways scroll, in light and dark themes, by keyboard, with AA contrast and reduced motion respected; checked against the mock by eye.
 14. **AC-14** Nothing already on Talent growth or Market position is removed or moved (headcount, attrition, People with AI skills, Certifications, the pins, the source lines).
 15. **AC-15** The AI agent step is given the text of the approved pages and returns the articles and reviews it finds (link, date, firms named, who wrote it, stars for a review); a test with a fake AI checks what it is given, that a link not among the pages and a firm outside the firm list are dropped, and that the share and rating are counted by code. A test with a failing AI shows the saved demo records and the word match still produce `market:position` and the run does not fail.
@@ -48,14 +48,14 @@ Talent growth shows Promoted this year with its count and share. Market position
 <!-- Added by plan, UI first, then backend, then integration, in tasks.md's task-line
      format: checkbox, `Tn`, em dash, title; then indented Files: and optional Depends: lines. -->
 
-- [x] `T1` — Market position block: the three tiles, the pipeline-by-stage panel and the "how it is worked out" lines, matching the mock (AC-10, AC-11, AC-12, AC-13, AC-14)
+- [x] `T1` — Market position block: the three tiles, the pipeline-by-stage panel and the "how it is worked out" lines, matching the mock (AC-10, AC-11, AC-12, AC-13, AC-14) (the pipeline-by-stage panel part was removed on 14 Dec 2026, see AC-10)
   Files: modules/insights/ui/Market.tsx, modules/insights/ui/insights.css, modules/insights/ui/parts.tsx, modules/insights/pins.ts
 - [x] `T2` — Talent growth: Promoted this year tile with its count, share and explanation (AC-3, AC-12, AC-13, AC-14)
   Files: modules/insights/ui/Talent.tsx
   Depends: T1
 - [x] `T3` — Career gives Insights promotions between two days, and the demo gets three 2026 promotions (AC-1, AC-3)
   Files: modules/career/contracts.ts, modules/career/server (read), modules/career/fixtures/index.ts
-- [x] `T4` — Live pipeline by stage with chances, deals and weighted amounts, and the "set by owner" mark (AC-10, AC-11)
+- [x] `T4` — Live pipeline by stage with chances, deals and weighted amounts, and the "set by owner" mark (AC-10, AC-11) (withdrawn 14 Dec 2026, see AC-10)
   Files: modules/presales/contracts.ts, modules/insights/server/live.ts, modules/insights/server/views.ts
   Depends: T1
 - [x] `T5` — Public articles and reviews lists in the Insights schema, written through MCP tools, with fictional demo records (AC-5, AC-9)

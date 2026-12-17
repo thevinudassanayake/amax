@@ -31,7 +31,7 @@ export async function fetchPages(pages: { name: string; url: string }[], fetcher
       const res = await guardedFetch(fetcher, p.url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "user-agent": "amax-market-research" } });
       if (!res.ok) return null;
       const html = await res.text();
-      return { ...p, text: plain(withLinks(html, p.url)).slice(0, MAX_CHARS), links: hrefs(html, p.url) };
+      return { ...p, text: plain(withLinks(html, res.url)).slice(0, MAX_CHARS), links: hrefs(html, res.url) };
     } catch { return null; }
   }));
   return read.filter((p): p is Page => p !== null);
