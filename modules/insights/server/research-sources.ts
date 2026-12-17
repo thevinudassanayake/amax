@@ -1,3 +1,5 @@
+import { rssLink } from "./rss";
+
 /** Where a public item comes from: a job post or a news article. A source without a type is read as jobs. */
 export type ItemType = "job" | "news";
 export type Source = { name: string; url: string; page: string; kind: "json" | "rss"; type?: ItemType };
@@ -38,8 +40,7 @@ export function itemRefs(source: Source, body: string): Item[] {
   if (source.kind === "rss") {
     return body.split(/<item[\s>]/i).slice(1).map((item) => ({
       title: plain(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(item)?.[1] ?? "").slice(0, 200) || source.name,
-      // A link keeps its query: &amp; is the feed's way of writing &, not text to strip.
-      link: httpsOr((/<link[^>]*>([\s\S]*?)<\/link>/i.exec(item)?.[1] ?? "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").trim(), source.page),
+      link: httpsOr(rssLink(item), source.page),
     }));
   }
   try {
@@ -52,11 +53,12 @@ export function itemRefs(source: Source, body: string): Item[] {
   }
 }
 
-export function itemsOf(source: Source, body: string): string[] {
+/** The text of each item, or null when the body is not what the source kind promises. */
+export function itemsOf(source: Source, body: string): string[] | null {
   if (source.kind === "rss") return body.split(/<item[\s>]/i).slice(1).map((item) => item.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " "));
   try {
     return ((JSON.parse(body).hits ?? []) as { title?: string; story_text?: string }[]).map((h) => `${h.title ?? ""} ${h.story_text ?? ""}`);
   } catch {
-    return [];
+    return null;
   }
 }

@@ -3,7 +3,8 @@ import type { Tx } from "@amax/db";
 import { contextFor } from "@amax/core/server";
 import { JOBS } from "../contracts";
 import { insertArticle, insertFirm, insertPage, insertReview } from "../server/market-store";
-import { writePosition, writePromotions, writeWinRate } from "../server/market-facts";
+import { factsOf } from "../server/market-facts";
+import { writeInsight } from "../server/write";
 import { saveNews } from "../server/news";
 import { settingsOf } from "../server/read";
 import { ARTICLES, FIRMS, PAGES, REVIEWS } from "./market-data";
@@ -19,9 +20,7 @@ export async function seedMarket(tx: Tx, tenantId: string) {
   const [{ n }] = await tx.execute(sql`select count(*)::int as n from insights.insight where key in ('talent:promotions', 'market:win-rate', 'market:position') and superseded_at is null`);
   if (Number(n) > 0) return;
   const ctx = contextFor.job(tenantId, JOBS.briefing), { today } = await settingsOf(tx);
-  await writePromotions(tx, ctx, today);
-  await writeWinRate(tx, ctx, today);
-  await writePosition(tx, ctx, today);
+  for (const f of await factsOf(tx, ctx, today)) if (f.insight) await writeInsight(tx, ctx, f.insight);
 }
 
 /** The fictional demo news the trends are drawn from (213). Safe to re-run: a link already saved is left alone. */

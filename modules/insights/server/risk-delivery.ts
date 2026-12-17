@@ -19,13 +19,13 @@ export function deliveryRisk(p: ProjectRef, s: ProjectSchedule, today: string, b
   const since = Math.max(gap(s.sprintStart, today), 1), daysLeft = gap(today, s.goLiveDate), pace = s.sprintDone / since;
   const needed = pace > 0 ? s.tasksLeft / pace : Infinity;
   const pace100 = needed === Infinity ? 95 : Math.min(95, Math.max(0, Math.round((1 - daysLeft / needed) * 100)));
-  const skipped = reviews?.skipped ?? 0, percent = Math.min(95, pace100 + Math.min(MOST_FROM_REVIEWS, skipped * PER_SKIPPED));
+  const skipped = reviews?.skipped ?? 0, reviewPoints = Math.min(MOST_FROM_REVIEWS, skipped * PER_SKIPPED), percent = Math.min(95, pace100 + reviewPoints);
   const skippedText = skipped ? ` ${skipped} of ${reviews!.held} reviews skipped.` : "";
   const finishOn = pace > 0 ? addDays(today, Math.ceil(needed)) : null;
   return {
     kind: "risk", key: `risk:delivery:${p.key}`, title: p.name, body: `${headline(pace, needed - daysLeft, finishOn ? shortDay(finishOn) : "")}${skippedText}`,
     confidence: since >= 5 ? "high" : "medium", asOf: today, scope: p.legalEntityId,
-    data: { tab: "delivery", projectId: p.id, percent, trend: trendOf(before, percent), due: `Next release on ${shortDay(s.goLiveDate)}`, action: "Ask amax", project: p.key,
+    data: { tab: "delivery", projectId: p.id, percent, trend: trendOf(before, percent), timePercent: pace100, reviewPoints, due: `Go-live on ${shortDay(s.goLiveDate)}`, action: "Ask amax", project: p.key,
       daysLeft, tasksLeft: s.tasksLeft, sprintStart: s.sprintStart, sprintDone: s.sprintDone, since, pace: Math.round(pace * 100) / 100,
       needed: pace > 0 ? Math.round(needed * 10) / 10 : null, goLive: s.goLiveDate, finishOn, ...(skipped ? { reviewsSkipped: skipped, reviewsHeld: reviews!.held } : {}) },
     sources: [{ label: "sprint and proposals in Projects", evidenceRef: `/delivery/p/${p.key}` }, ...(skipped ? [{ label: "project reviews", evidenceRef: `/delivery/p/${p.key}` }] : [])],

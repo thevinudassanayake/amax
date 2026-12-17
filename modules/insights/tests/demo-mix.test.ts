@@ -7,7 +7,7 @@ import { sharedDb, T } from "./db";
 describe.skipIf(!hasDb)("209 AC2 demo mix (Postgres)", () => {
   const use = sharedDb();
 
-  it("AC2 every risk tab shows a Medium or High row worked out from demo facts, and Delivery shows both levels", async () => {
+  it("AC2 the Delivery and People tabs each show a Medium or High row worked out from demo facts (Commercial is left out: Maya's demo view has no Commercial row at 30% or more), and Delivery shows both levels", async () => {
     const db = use();
     await scanRisks(T);
     const risks = (await db.call<Insights>("maya", "get_insights", {})).risks;

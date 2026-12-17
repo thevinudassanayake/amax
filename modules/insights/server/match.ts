@@ -15,6 +15,7 @@ import { lineOk } from "./research-agent";
 import { monthName, shiftMonth } from "./days";
 import { moduleOn } from "./health-scope";
 import { settingsOf } from "./read";
+import { retireCards } from "./ingest-services";
 import { recordInsight, type InsightInput } from "./write";
 
 // The weekly skills-to-opportunity match (026 T3), for the person the briefing is written for: who
@@ -86,10 +87,10 @@ export function benchCard(c: BenchCandidates, review: BenchReview | null = null)
     kept.length ? `Open deals that need these skills: ${kept.slice(0, dealsShown).map(({ deal: o, skills: k }) => `${o.client}, ${o.title} (${k.join(", ")})`).join("; ")}.` : ""].filter(Boolean).join(" ");
   const margin = marginOf(kept.map((n) => n.deal), marginLimits, reasons);
   const line = review?.lines.get(c.month);
-  const peopleList = c.free.slice(0, NAMED).map((id) => ({ name: c.names.get(id) ?? "", skills: c.skillsOf.get(id) ?? [] })).filter((p) => p.name);
+  const peopleList = c.free.slice(0, NAMED).map((id) => ({ id, name: c.names.get(id) ?? "", skills: c.skillsOf.get(id) ?? [] })).filter((p) => p.name);
   const dealList = kept.map(({ deal, skills }) => {
     const fitting = (review?.fits.get(bench(c.month, deal.number)) ?? c.free.filter((id) => (c.skillsOf.get(id) ?? []).some((s) => skills.includes(s))).map((id) => ids.get(id)!)).flatMap((n) => c.names.get(byNumber.get(n)!) ?? []);
-    return { number: deal.number, title: deal.title, client: deal.client, stage: deal.stage, valueUsd: Number(deal.valueUsd.amount), href: `/presales/o/${deal.number}`, skills, people: fitting.slice(0, NAMED), ...(reasons.has(deal.number) ? { reason: reasons.get(deal.number) } : {}) };
+    return { id: deal.id, number: deal.number, title: deal.title, client: deal.client, stage: deal.stage, valueUsd: Number(deal.valueUsd.amount), href: `/presales/o/${deal.number}`, skills, people: fitting.slice(0, NAMED), ...(reasons.has(deal.number) ? { reason: reasons.get(deal.number) } : {}) };
   });
   return { kind: "opportunity", key: `bench:${c.month}`, title: `Bench in ${monthName(c.month)}: match ${c.free.length} to the pipeline`, body, confidence: kept.length ? "medium" : "low", asOf: c.today, scope: c.entity,
     data: { chip: `Bench in ${monthName(c.month, "short")}`, tone: "warn", fit: c.free.length, foot: [`${kept.length} open deal${kept.length === 1 ? " needs" : "s need"} these skills`, `Margin potential: ${margin.word}`, demand].filter(Boolean).join(" · "), action: "Match to pipeline", deals: kept.length,
@@ -118,5 +119,6 @@ export async function matchSkills(tenantId: string, review?: BenchReviewer) {
   const verdict = found.some((c) => c.needing.length) ? await reviewer(found.map(monthFor)).catch(() => null) : null;
   const ctx = contextFor.job(tenantId, JOBS.skillsMatch, `user:${briefingFor}`);
   for (const c of found) await recordInsight(ctx, { ...benchCard(c, verdict), horizon: c.month <= shiftMonth(today.slice(0, 7), 3) ? "90d" : "12m" });
+  await retireCards(ctx, { prefix: "bench:", kept: found.map((c) => `bench:${c.month}`) });
   return { summary: found.length ? `${found.length} match${found.length === 1 ? "" : "es"}` : "No one rolls off" };
 }

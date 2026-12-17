@@ -6,12 +6,12 @@ import { host } from "@amax/agents/run";
 import { think } from "@amax/agents/think";
 import type { StepContext } from "@amax/workflows";
 import { JOBS, type InsightRef } from "../contracts";
-import { liveBriefingIds, retireBriefings } from "./briefing-replace";
+import { replaceBriefing } from "./briefing-replace";
 import { Point, sourced } from "./briefing-points";
 import { weekOf } from "./days";
-import { recentEvents, type Evidence } from "./events";
+import { recentEvents, type Evidence, type EventType } from "./events";
 import { settingsOf } from "./read";
-import { recordInsight, writeInsight } from "./write";
+import { writeInsight } from "./write";
 
 // The weekly strategy briefing (026 T3). The current insights go to the model only as data, in 006's
 // untrusted-input mode (their text can come from client conversations and public reviews); the run
@@ -19,7 +19,7 @@ import { recordInsight, writeInsight } from "./write";
 // with none is dropped (AC-1), so the briefing never says anything the insights don't rest on.
 export const BRIEFING_KIND = "insights.briefing-point";
 /** The only events a briefing point is written about: a release to production, a rollback, a milestone paid in full. */
-export const BRIEFING_EVENTS = /^(Released to production|Rolled back in|Payment milestone completed)/;
+export const BRIEFING_EVENTS: EventType[] = ["release", "rollback", "milestone"];
 
 // A briefing point a person could accept by hand; the job records its own points through record_insight.
 export const briefingKind = defineSuggestionKind<Point, { insightId: string }>({
@@ -49,14 +49,12 @@ export async function writeBriefing(tenantId: string, step: Pick<StepContext, "r
   const viewer = briefingFor ? await host().viewerFor(tenantId, briefingFor) : null;
   if (!viewer || !briefingFor) return { summary: "Skipped: no one to write the briefing for" };
   // Only the week's releases, rollbacks and milestones paid in full. Risks, people and money events have their own blocks.
-  const given: Evidence[] = (await withTenant(db, tenantId, (tx) => recentEvents(tx, viewer, today))).filter((e) => BRIEFING_EVENTS.test(e.title));
-  if (!given.length) return { summary: "Skipped: no releases, rollbacks or milestones this week" };
+  const given: Evidence[] = (await withTenant(db, tenantId, (tx) => recentEvents(tx, viewer, today))).filter((e) => BRIEFING_EVENTS.includes(e.type));
+  const ctx = contextFor.job(tenantId, JOBS.briefing, `user:${briefingFor}`);
+  if (!given.length) { await replaceBriefing(ctx, { points: [] }); return { summary: "No releases, rollbacks or milestones this week; the briefing is empty" }; }
   const week = weekOf(today);
   const out = await think(host().tools(), viewer, { agent: JOBS.briefing, actsFor: briefingFor, instructions, task: `Write the briefing for the week ${week.from} to ${week.to} (today is ${today}) from the week's events in the data blocks.`, data: given.map(dataOf), tools: [], kinds: [BRIEFING_KIND] }, step);
   const points = sourced(out.proposals.filter((p) => p.kind === BRIEFING_KIND).map((p) => p.proposed), given);
-  const ctx = contextFor.job(tenantId, JOBS.briefing, `user:${briefingFor}`);
-  const before = await liveBriefingIds(tenantId);
-  for (const [i, p] of points.entries()) await recordInsight(ctx, { kind: "briefing", ...p, asOf: today, rank: i + 1, data: { signals: given.length, impact: p.impact, urgency: p.urgency } });
-  await retireBriefings(tenantId, points.length ? before : []);
+  await replaceBriefing(ctx, { points: points.map((p, i) => ({ kind: "briefing" as const, ...p, asOf: today, rank: i + 1, data: { signals: given.length, impact: p.impact, urgency: p.urgency } })) });
   return { summary: `${points.length} point${points.length === 1 ? "" : "s"}${out.proposals.length > points.length ? `, ${out.proposals.length - points.length} without a source dropped` : ""}` };
 }

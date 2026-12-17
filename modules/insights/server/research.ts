@@ -14,9 +14,11 @@ import { dealsNeeding } from "./deal-skills";
 import { marginOf, type MarginData } from "./margin";
 import { opportunitySettings } from "./opportunity-settings";
 import { aiReviewer, dealKey, lineOk, type DealCandidate, type ItemCandidate, type Review, type Reviewer } from "./research-agent";
+import { guardedFetch, type Fetcher } from "./fetch-guard";
+import { retireCards } from "./ingest-services";
 import { recordInsight, type InsightInput } from "./write";
 
-export type Fetcher = (url: string, init: { signal: AbortSignal; headers: Record<string, string> }) => Promise<{ ok: boolean; text: () => Promise<string> }>;
+export type { Fetcher };
 type Read = { source: Source; items: string[]; refs: Item[] };
 
 const HISTORY = 8, TIMEOUT_MS = 15_000;
@@ -25,10 +27,10 @@ export const REVIEWED_PER_SKILL = 12, SAVED_ITEMS = 10;
 
 async function readSource(source: Source, fetcher: Fetcher): Promise<Read | null> {
   try {
-    const res = await fetcher(source.url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "user-agent": "amax-market-research" } });
+    const res = await guardedFetch(fetcher, source.url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "user-agent": "amax-market-research" } });
     if (!res.ok) return null;
-    const body = await res.text();
-    return { source, items: itemsOf(source, body), refs: itemRefs(source, body) };
+    const body = await res.text(), items = itemsOf(source, body);
+    return items ? { source, items, refs: itemRefs(source, body) } : null;
   } catch {
     return null;
   }
@@ -116,8 +118,8 @@ export async function researchMarket(tenantId: string, fetcher: Fetcher = fetch 
   const verdict: Review | null = await reviewer({ items, deals }).catch(() => null);
 
   // 3. Code counts from what is kept.
-  let n = 0;
-  for (const f of found) {
+  const written: string[] = [];
+  for (const f of failed.length ? [] : found) {
     const kept = f.hits.filter((h) => !(sent.has(h) && verdict?.drop.has(sent.get(h)!))).map((h) => ({ ...h, ...(verdict && sent.has(h) && verdict.reasons.has(sent.get(h)!) ? { reason: verdict.reasons.get(sent.get(h)!) } : {}) }));
     const needing = f.deals.filter(({ deal }) => !verdict?.dealDrop.has(dealKey(f.skill, deal.number)));
     const reasons = new Map(needing.flatMap(({ deal }) => (verdict?.dealReasons.has(dealKey(f.skill, deal.number)) ? [[deal.number, verdict.dealReasons.get(dealKey(f.skill, deal.number))!] as const] : [])));
@@ -125,7 +127,9 @@ export async function researchMarket(tenantId: string, fetcher: Fetcher = fetch 
     const runs = Array.isArray(prior?.history) ? (prior.history as number[]) : [];
     const card = cardFor({ skill: f.skill, fit: f.fit, kept, itemsRead, before: prior && asDay(prior.as_of) === today ? runs.slice(0, -1) : runs, today,
       margin: marginOf(needing.map((d) => d.deal), cfg.marginLimits, reasons), deals: needing.length, line: verdict?.lines.get(f.skill), reviewed: verdict !== null });
-    if (card) { await recordInsight(ctx, card); n++; }
+    if (card) { await recordInsight(ctx, card); written.push(card.key!); }
   }
-  return { summary: `${n} card${n === 1 ? "" : "s"} from ${reads.length} public source${reads.length === 1 ? "" : "s"}${failed.length ? `; skipped: ${failed.join(", ")}` : ""}` };
+  if (!failed.length) await retireCards(ctx, { prefix: "research:", kept: written });
+  const n = written.length;
+  return { summary: `${n} card${n === 1 ? "" : "s"} from ${reads.length} public source${reads.length === 1 ? "" : "s"}${failed.length ? `; skipped: ${failed.join(", ")}; last week's cards and counts stay, no comparison made` : ""}` };
 }

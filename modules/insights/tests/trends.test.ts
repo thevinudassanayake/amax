@@ -39,7 +39,7 @@ describe.skipIf(!hasDb)("213 the trends agent (Postgres)", () => {
       return { parsed: { trends: [...topics, { topic: "Invented", verdict: "take-on", skills: [], articles: [9999], what: "No article behind it." }] } };
     });
     configureAi({ provider, db: db.app, model: "claude-haiku-5-5" });
-    expect((await writeTrends(T, offline)).summary).toBe("5 trends from 7 articles");
+    expect((await writeTrends(T, offline)).summary).toMatch(/^5 trends from 7 articles; could not read: .+/);
     const given = asked(provider.calls[0] as never);
     expect(provider.calls).toHaveLength(1);
     expect(provider.calls[0].system).toContain("untrusted");
@@ -64,7 +64,7 @@ describe.skipIf(!hasDb)("213 the trends agent (Postgres)", () => {
     const db = use(), before = (await trends()).map((t) => t.id);
     expect(before.length).toBeGreaterThan(0);
     configureAi({ provider: fakeProvider(() => ({ throw: "the key was rejected" })), db: db.app, model: "claude-haiku-5-5" });
-    expect((await writeTrends(T, offline)).summary).toMatch(/last week's stay$/);
+    expect((await writeTrends(T, offline)).summary).toMatch(/last week's stay; could not read: /);
     configureAi({ provider: fakeProvider(() => ({ parsed: { trends: [{ topic: "Nothing real", verdict: "take-on", skills: [], articles: [9999], what: "x" }] } })), db: db.app, model: "claude-haiku-5-5" });
     await writeTrends(T, offline);
     expect((await trends()).map((t) => t.id)).toEqual(before);

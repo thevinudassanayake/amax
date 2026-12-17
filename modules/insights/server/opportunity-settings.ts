@@ -31,13 +31,14 @@ export async function opportunitySettings(tx: Tx): Promise<OpportunitySettings> 
 }
 
 export const setOpportunitySettings = defineService({
-  name: "insights.settings.opportunity", action: ADMIN, resource: "insights.settings", input: OpportunityInput,
+  name: "settings.opportunity", action: ADMIN, resource: "insights.settings", input: OpportunityInput,
   async run(tx, a, ctx) {
     const [prior] = await tx.execute(sql`select opportunity from insights.settings`);
     const before = (prior?.opportunity ?? null) as Record<string, unknown> | null;
-    const next: Record<string, unknown> = { ...(before ?? {}), ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)) };
-    await tx.execute(sql`insert into insights.settings (tenant_id, opportunity) values (${ctx.tenantId}, ${JSON.stringify(next)}::jsonb)
-      on conflict (tenant_id) do update set opportunity = excluded.opportunity`);
+    const patch = Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined));
+    const [row] = await tx.execute(sql`insert into insights.settings (tenant_id, opportunity) values (${ctx.tenantId}, ${JSON.stringify(patch)}::jsonb)
+      on conflict (tenant_id) do update set opportunity = coalesce(settings.opportunity, '{}'::jsonb) || excluded.opportunity returning opportunity`);
+    const next = row.opportunity as Record<string, unknown>;
     return { result: { changed: Object.keys(a).filter((k) => a[k as keyof typeof a] !== undefined) }, resourceId: ctx.tenantId, before, after: next };
   },
 });

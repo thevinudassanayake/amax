@@ -25,5 +25,10 @@ describe.skipIf(!hasDb)("208 the briefing refreshes on an event (Postgres)", () 
     await db.t.owner`update workflows.run set key = 'older' where workflow = 'insights.briefing'`;
     await fire(briefingOnPayment, { paymentId: "p2" });
     expect(await runs()).toBe(2);
+    await db.t.owner`update workflows.run set status = 'completed' where workflow = 'insights.briefing' and key like '%:refresh:%'`;
+    await fire(briefingOnRelease, { released: true, status: "deployed" });
+    expect(await runs()).toBe(3);
+    await fire(briefingOnRelease, { released: true, status: "deployed" });
+    expect(await runs()).toBe(3);
   }, 180_000);
 });

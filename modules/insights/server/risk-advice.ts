@@ -8,18 +8,20 @@ const n = (v: unknown) => (typeof v === "number" ? v : 0);
 const plural = (c: number, word: string) => `${c} ${word}${c === 1 ? "" : "s"}`;
 
 function delivery(d: Data): Advice {
-  const left = n(d.daysLeft), tasks = n(d.tasksLeft), late = d.needed == null ? null : Math.ceil(n(d.needed) - left);
-  const reasons = [`${plural(tasks, "task")} left with ${plural(left, "day")} to go`, `${plural(n(d.sprintDone), "task")} finished in ${plural(n(d.since), "day")}`];
-  if (late === null) return { action: "Get the first tasks finished, then plan the date again.", reasons, effect: "Once work is finishing, amax can say whether the next release date holds." };
-  if (late <= 0) return { action: "Keep the plan and look again next week.", reasons, effect: "The date holds at the current pace." };
-  const to = d.finishOn ? `Move the next release to ${shortDay(String(d.finishOn))}, or add` : "Add";
-  return { action: `${to} enough capacity to finish ${plural(tasks, "task")} in ${plural(left, "day")}.`, reasons, effect: `Either way the ${plural(late, "day")} delay goes away and the risk falls to about 0%.` };
+  const left = n(d.daysLeft), tasks = n(d.tasksLeft), late = d.needed == null ? null : Math.ceil(n(d.needed) - left), review = n(d.reviewPoints);
+  const reasons = [`${plural(tasks, "task")} left with ${plural(left, "day")} to go`, `${plural(n(d.sprintDone), "task")} finished in ${plural(n(d.since), "day")}`, ...(review ? [`${n(d.reviewsSkipped)} of ${n(d.reviewsHeld)} reviews skipped, ${review} points of risk`] : [])];
+  const kept = review ? ` The ${review} points from skipped reviews stay until the next reviews are attended.` : "";
+  if (late === null) return { action: "Get the first tasks finished, then plan the date again.", reasons, effect: `Once work is finishing, amax can say whether the go-live date holds.${kept}` };
+  if (late <= 0) return { action: review ? "Keep the plan, attend the next review and look again next week." : "Keep the plan and look again next week.", reasons, effect: `The date holds at the current pace.${kept}` };
+  const to = d.finishOn ? `Move the go-live to ${shortDay(String(d.finishOn))}, or add` : "Add";
+  const risk = review ? `the time part of the risk falls to about 0%.${kept}` : "the risk falls to about 0%.";
+  return { action: `${to} enough capacity to finish ${plural(tasks, "task")} in ${plural(left, "day")}.`, reasons, effect: `Either way the ${plural(late, "day")} delay goes away and ${risk}` };
 }
 
 function commercial(d: Data): Advice {
   const invoiced = n(d.invoiced), behind = n(d.percent);
-  if (d.percent == null) return { action: "Check the invoice plan for this project.", reasons: [`${invoiced}% invoiced`], effect: "With start and next release dates set, amax can compare invoicing with the calendar." };
-  const reasons = [`${n(d.elapsed)}% of the time to the next release has passed`, `${invoiced}% invoiced`];
+  if (d.percent == null) return { action: "Check the invoice plan for this project.", reasons: [`${invoiced}% invoiced`], effect: "With start and go-live dates set, amax can compare invoicing with the calendar." };
+  const reasons = [`${n(d.elapsed)}% of the time to the go-live has passed`, `${invoiced}% invoiced`];
   if (!behind) return { action: "Keep invoicing on the current plan.", reasons, effect: "Invoicing keeps pace with the calendar." };
   return { action: `Invoice the next milestone now: invoicing is ${behind} points behind the calendar.`, reasons, effect: `Invoicing ${behind}% of the contract closes the gap and the risk falls to about 0%.` };
 }

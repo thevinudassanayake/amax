@@ -27,8 +27,8 @@ const labelled = (sources: InsightSource[]) => sources.map((s) => (s.evidenceRef
 
 // 213: what a card keeps beyond its title, written by the Monday jobs (see research.ts and match.ts).
 type Saved = { title: string; link: string; feed: string; kind: string; reason?: string };
-type FreePerson = { name: string; skills: string[] };
-type BenchDeal = MarginDeal & { client?: string; skills?: string[]; people?: string[] };
+type FreePerson = { id?: string; name: string; skills: string[] };
+type BenchDeal = MarginDeal & { id?: string; client?: string; skills?: string[]; people?: string[] };
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const marginOf = (o: InsightRef) => (o.data.margin && typeof o.data.margin === "object" ? (o.data.margin as MarginData) : null);
 const usd = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -71,7 +71,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
                 {margin && <Margin o={o} m={margin} />}
                 {deals.length > 0 && (
                   <ul className="dl" aria-label="Deals that really need these skills">
-                    {deals.map((d) => <li key={d.number}><a href={d.href}>{d.title} ({d.number})</a><small>{d.client ? `${d.client}, ` : ""}{d.stage}{d.people?.length ? `, fits ${d.people.join(", ")}` : ""}{d.reason ? ` · ${d.reason}` : ""}</small></li>)}
+                    {deals.map((d) => <li key={d.number} className="pinnable"><a href={d.href}>{d.title} ({d.number})</a><small>{d.client ? `${d.client}, ` : ""}{d.stage}{d.people?.length ? `, fits ${d.people.join(", ")}` : ""}{d.reason ? ` · ${d.reason}` : ""}</small>{d.id && <PinButton pin={{ label: `${d.number} ${d.title}`, tool: "get_opportunity", args: { opportunityId: d.id } }} />}</li>)}
                   </ul>
                 )}
                 {items.length > 0 && (
@@ -82,7 +82,7 @@ export function Opportunities({ items, horizon }: { items: InsightRef[]; horizon
                 )}
                 {people.length > 0 && (
                   <Evidence label="Show who is free">
-                    <ul>{people.map((p) => <li key={p.name}><span /><span>{p.name} <span className="muted">{p.skills.join(", ") || "no skill recorded"}</span></span></li>)}</ul>
+                    <ul>{people.map((p) => <li key={p.id ?? p.name} className="pinnable"><span /><span>{p.name} <span className="muted">{p.skills.join(", ") || "no skill recorded"}</span></span>{p.id && <PinButton pin={{ label: p.name, tool: "get_person", args: { personId: p.id } }} />}</li>)}</ul>
                     {Number(o.data.peopleMore ?? 0) > 0 && <p className="rv">and {String(o.data.peopleMore)} more</p>}
                   </Evidence>
                 )}

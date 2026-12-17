@@ -3,7 +3,7 @@ import { ArticleInput, FirmInput, insertArticle, insertFirm, insertPage, insertR
 import { by } from "./read";
 
 const RECORD = "insights:record";
-const saved = (id: string | undefined, url: string) => { if (!id) throw Object.assign(new Error(`${url} is already recorded`), { code: "conflict" }); return id; };
+const saved = (id: string | undefined, what: string) => { if (!id) throw Object.assign(new Error(`${what} is already recorded`), { code: "conflict" }); return id; };
 
 export const recordArticle = defineService({
   name: "insights.article.record", action: RECORD, resource: "insights.article", input: ArticleInput,
@@ -24,15 +24,15 @@ export const recordReview = defineService({
 export const addFirm = defineService({
   name: "insights.firm.add", action: RECORD, resource: "insights.firm", input: FirmInput,
   async run(tx, f, ctx) {
-    await insertFirm(tx, ctx.tenantId, by(ctx), f);
-    return { result: { name: f.name }, resourceId: ctx.tenantId, after: { name: f.name, isUs: f.isUs } };
+    const id = saved(await insertFirm(tx, ctx.tenantId, by(ctx), f), f.name);
+    return { result: { name: f.name }, resourceId: id, after: { name: f.name, isUs: f.isUs } };
   },
 });
 
 export const approvePage = defineService({
   name: "insights.market-page.approve", action: "insights:admin", resource: "insights.market_page", input: PageInput,
   async run(tx, p, ctx) {
-    await insertPage(tx, ctx.tenantId, by(ctx), p);
-    return { result: { url: p.url }, resourceId: ctx.tenantId, after: { name: p.name, url: p.url } };
+    const id = saved(await insertPage(tx, ctx.tenantId, by(ctx), p), p.url);
+    return { result: { url: p.url }, resourceId: id, after: { name: p.name, url: p.url } };
   },
 });

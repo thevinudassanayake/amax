@@ -25,10 +25,10 @@ export const insertArticle = async (tx: Tx, tenantId: string, who: string, a: z.
 export const insertReview = async (tx: Tx, tenantId: string, who: string, r: z.output<typeof ReviewInput>) =>
   (await tx.execute(sql`insert into insights.review (tenant_id, site, url, title, posted_on, stars, writer, fictional, recorded_by)
     values (${tenantId}, ${r.site}, ${r.url}, ${r.title}, ${r.postedOn}, ${r.stars ?? null}, ${r.writer}, ${r.fictional}, ${who}) on conflict (tenant_id, url) do nothing returning id`))[0]?.id as string | undefined;
-export const insertFirm = (tx: Tx, tenantId: string, who: string, f: z.output<typeof FirmInput>) =>
-  tx.execute(sql`insert into insights.firm (tenant_id, name, is_us, fictional, recorded_by) values (${tenantId}, ${f.name}, ${f.isUs}, ${f.fictional}, ${who}) on conflict (tenant_id, name) do nothing`);
-export const insertPage = (tx: Tx, tenantId: string, who: string, p: z.output<typeof PageInput>) =>
-  tx.execute(sql`insert into insights.market_page (tenant_id, name, url, fictional, recorded_by) values (${tenantId}, ${p.name}, ${p.url}, ${p.fictional}, ${who}) on conflict (tenant_id, url) do nothing`);
+export const insertFirm = async (tx: Tx, tenantId: string, who: string, f: z.output<typeof FirmInput>) =>
+  (await tx.execute(sql`insert into insights.firm (tenant_id, name, is_us, fictional, recorded_by) values (${tenantId}, ${f.name}, ${f.isUs}, ${f.fictional}, ${who}) on conflict (tenant_id, name) do nothing returning id`))[0]?.id as string | undefined;
+export const insertPage = async (tx: Tx, tenantId: string, who: string, p: z.output<typeof PageInput>) =>
+  (await tx.execute(sql`insert into insights.market_page (tenant_id, name, url, fictional, recorded_by) values (${tenantId}, ${p.name}, ${p.url}, ${p.fictional}, ${who}) on conflict (tenant_id, url) do nothing returning id`))[0]?.id as string | undefined;
 
 export const readFirms = async (tx: Tx) => (await tx.execute(sql`select name, is_us from insights.firm order by is_us desc, name`)).map((r) => ({ name: r.name as string, isUs: Boolean(r.is_us) }));
 export const readPages = async (tx: Tx) => (await tx.execute(sql`select name, url from insights.market_page order by name`)).map((r) => ({ name: r.name as string, url: r.url as string }));

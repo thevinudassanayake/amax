@@ -10,12 +10,13 @@ import { JOBS, type InsightSource } from "../contracts";
 import { dealSkills } from "./deal-skills";
 import { shiftMonth } from "./days";
 import { moduleOn } from "./health-scope";
-import { newsInWindow, readNews, saveNews } from "./news";
+import { newsInWindow, readNews } from "./news";
+import { recordNews } from "./ingest-services";
 import { opportunitySettings } from "./opportunity-settings";
-import { by, settingsOf } from "./read";
+import { settingsOf } from "./read";
 import { lineOk } from "./research-agent";
 import { matching } from "./research-sources";
-import type { Fetcher } from "./research";
+import type { Fetcher } from "./fetch-guard";
 import { aiTrends, VERDICTS, type DealFact, type Proposed, type SkillFact, type TrendInput, type TrendReviewer } from "./trend-agent";
 import { recordInsight, type InsightInput } from "./write";
 
@@ -86,16 +87,17 @@ export async function writeTrends(tenantId: string, fetcher: Fetcher = fetch as 
   if (!viewer || !briefingFor) return { summary: "Skipped: no one to write the trends for" };
   const cfg = await withTenant(db, tenantId, opportunitySettings);
   const ctx = contextFor.job(tenantId, JOBS.research, `user:${briefingFor}`);
-  const fresh = await readNews(cfg.sources.filter((s) => s.type === "news"), fetcher);
-  await withTenant(db, tenantId, (tx) => saveNews(tx, tenantId, by(ctx), fresh));
+  const { items: fresh, failed } = await readNews(cfg.sources.filter((s) => s.type === "news"), fetcher);
+  const unread = failed.length ? `; could not read: ${failed.join(", ")}` : "";
+  await recordNews(ctx, { items: fresh });
   const articles = await withTenant(db, tenantId, (tx) => newsInWindow(tx, today));
-  if (!articles.length) return { summary: "No news in the last 7 days; last week's trends stay" };
+  if (!articles.length) return { summary: `${failed.length ? "The news feeds could not be read" : "No news in the last 7 days"}${unread}; last week's trends stay` };
 
   const facts = await factsFor(tenantId, viewer, today, cfg.terms);
   const named = new Set(articles.flatMap((a) => facts.skills.filter(({ skill }) => matching([`${a.title} ${a.summary}`], skill, cfg.terms).length).map(({ skill }) => skill)));
   const input: TrendInput = { articles, skills: facts.skills.filter((s) => named.has(s.skill) || (s.bench ?? 0) > 0), deals: facts.deals };
   const proposed = await (review ?? aiTrends(tenantId, briefingFor))(input).catch(() => null);
-  if (!proposed?.length) return { summary: `${plural(articles.length, "article")} read; the agent gave no usable trends, so last week's stay` };
+  if (!proposed?.length) return { summary: `${plural(articles.length, "article")} read; the agent gave no usable trends, so last week's stay${unread}` };
 
   const counted = facts.skills.some((s) => s.total !== null);
   const rows = [...new Map(proposed.map((p) => [slug(p.topic), p])).values()]
@@ -103,5 +105,5 @@ export async function writeTrends(tenantId: string, fetcher: Fetcher = fetch as 
     .map((p, i) => ({ ...trendRow(p, input, facts, counted, today), rank: i + 1 }));
   for (const r of rows) await recordInsight(ctx, r);
   await retireTrends(ctx, { kept: rows.map((r) => r.key!) });
-  return { summary: `${plural(rows.length, "trend")} from ${plural(articles.length, "article")}` };
+  return { summary: `${plural(rows.length, "trend")} from ${plural(articles.length, "article")}${unread}` };
 }

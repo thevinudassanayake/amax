@@ -44,7 +44,7 @@ describe.skipIf(!hasDb)("208 internet research (Postgres)", () => {
     const down = SOURCES[2].url, { fetcher, calls } = world(3, [down]);
     const out = await researchMarket(T, fetcher);
     expect(calls.map((c) => c.url)).toEqual(SOURCES.map((s) => s.url));
-    expect(calls.every((c) => Object.keys(c.init).sort().join() === "headers,signal" && Object.keys(c.init.headers as object).join() === "user-agent")).toBe(true);
+    expect(calls.every((c) => Object.keys(c.init).sort().join() === "headers,redirect,signal" && Object.keys(c.init.headers as object).join() === "user-agent")).toBe(true);
     expect(out.summary).toContain(`skipped: ${SOURCES[2].name}`);
   }, 240_000);
 });

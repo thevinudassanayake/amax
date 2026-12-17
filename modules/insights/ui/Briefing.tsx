@@ -11,7 +11,7 @@ const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en
 
 export function Briefing({ points, horizon }: { points: InsightRef[]; horizon: string }) {
   const pin = viewPin("This week's briefing", horizon);
-  if (!points.length) return <section className="brief pinnable"><h2>This week&apos;s briefing</h2><PinButton pin={pin} /><p className="sub">No briefing yet. The strategy agent writes one every day from the week&apos;s events and the current insights.</p></section>;
+  if (!points.length) return <section className="brief pinnable"><h2>This week&apos;s briefing</h2><PinButton pin={pin} /><p className="sub">No briefing yet. The strategy agent writes one every day from the week&apos;s production releases, rollbacks and completed payment milestones.</p></section>;
   const signals = Math.max(...points.map((p) => num(p.data.signals)));
   const week = weekOf(points[0].asOf);
   const evidence = [...new Map(points.flatMap((p) => p.sources).map((s) => [`${s.label}${s.evidenceRef}`, s])).values()];
@@ -20,7 +20,7 @@ export function Briefing({ points, horizon }: { points: InsightRef[]; horizon: s
       <h2 id="brief-title">This week&apos;s briefing</h2>
       <PinButton pin={pin} />
       <p className="sub">Written by {writer(points[0].recordedBy)} on {day(points[0].asOf)}{signals ? ` from ${signals.toLocaleString("en-US")} signals` : ""}. Each point links to its evidence.</p>
-      <p className="sub">How it is written: the agent reads the releases, payments and milestones dated {day(week.from)} to {day(week.to)} (Monday to Sunday). It runs every day and replaces the day before.</p>
+      <p className="sub">How it is written: the agent reads the production releases, rollbacks and payment milestones paid in full, dated {day(week.from)} to {day(week.to)} (Monday to Sunday). It runs every day and replaces the day before.</p>
       <ol>
         {points.map((p) => (
           <li key={p.id} className="pinnable">

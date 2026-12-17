@@ -15,7 +15,7 @@ export function RiskCommercial({ rows }: { rows: InsightRef[] }) {
     <div className="stories">{[...rows].sort(order).map((r) => {
       const invoiced = num(r.data.invoiced), risk = riskOf(r);
       return <RiskLine key={r.id} r={r} tone={risk === null ? "var(--violet)" : meter(risk)} big={risk ?? invoiced} label={risk === null ? "invoiced" : "behind on invoicing"} level={risk !== null} button="Ask amax" prompt={askFor(r.title)} sub={<>{String(r.data.kind ?? "")}{r.data.goLive ? ` · Goes live ${shortDay(String(r.data.goLive))}` : ""}{r.data.trend ? <> · <Trend t={r.data.trend} /></> : ""}{r.data.stale ? " · not refreshed" : ""}</>}
-        mid={<><span className="story-say">{r.body}</span>{r.data.elapsed != null && <small className="muted">{num(r.data.elapsed)}% of the time to the next release has passed</small>}<span className="graph" aria-hidden="true"><span className="g-track"><i className="g-ok" style={{ width: `${invoiced}%` }} /><b className="g-flag" /></span></span></>} />;
+        mid={<><span className="story-say">{r.body}</span>{r.data.elapsed != null && <small className="muted">{num(r.data.elapsed)}% of the time to the go-live has passed</small>}<span className="graph" aria-hidden="true"><span className="g-track"><i className="g-ok" style={{ width: `${invoiced}%` }} /><b className="g-flag" /></span></span></>} />;
     })}</div>
   );
 }

@@ -24,10 +24,10 @@ export function RiskPeople({ rows }: { rows: InsightRef[] }) {
   return (
     <div className="stories">{[...rows].sort((a, b) => num(b.data.percent) - num(a.data.percent)).map((r) => {
       const pct = num(r.data.percent), win = num(r.data.windowDays) || 90, people = Array.isArray(r.data.people) ? (r.data.people as Away[]) : [];
-      const span = r.data.until ? `before its next release on ${shortDay(String(r.data.until))}` : `in the next ${win} days`;
+      const span = r.data.until ? `before its go-live on ${shortDay(String(r.data.until))}` : `in the next ${win} days`;
       const ask = `Who else is away from ${r.title} ${span}, and how much does each person affect it? Short and friendly, like a colleague.`;
       return <RiskLine key={r.id} r={r} tone={meter(pct)} big={pct} label="of the plan at risk" level button="See more" prompt={ask} sub={<>{String(r.data.due ?? "")}{r.data.trend ? <> · <Trend t={r.data.trend} /></> : ""}{r.data.stale ? " · not refreshed" : ""}</>}
-        mid={<><span className="away-k">Away · {r.data.until ? `until the next release ${shortDay(String(r.data.until))}` : `next ${win} days`}</span><Badges people={people} away={num(r.data.away)} fallback={r.body} />
+        mid={<><span className="away-k">Away · {r.data.until ? `until the go-live ${shortDay(String(r.data.until))}` : `next ${win} days`}</span><Badges people={people} away={num(r.data.away)} fallback={r.body} />
           <span className="graph" aria-hidden="true"><span className="g-track"><i className="g-ok" style={{ width: `${100 - pct}%` }} /><i className="g-miss" style={{ left: `${100 - pct}%`, width: `${pct}%` }} /></span></span></>} />;
     })}</div>
   );

@@ -30,6 +30,8 @@ describe.skipIf(!hasDb)("208 the briefing reads recent events (Postgres)", () =>
     expect(JSON.stringify(provider.calls[0].messages[0])).toContain(rollback.title);
     const out = await db.call<Insights>("maya", "get_insights", {});
     expect(out.briefing.map((b) => [b.title, b.sources])).toEqual([[rollback.title, rollback.sources]]);
-    expect(await db.q(sql`select 1 from insights.insight where kind = 'briefing' and (data->>'signals')::int >= ${events.filter((e) => BRIEFING_EVENTS.test(e.title)).length}`)).not.toHaveLength(0);
+    expect(events.filter((e) => BRIEFING_EVENTS.includes(e.type)).map((e) => e.type).sort()).toEqual(events.filter((e) => /^(Released|Rolled|Payment milestone)/.test(e.title)).map((e) => e.type).sort());
+    expect(events.filter((e) => /^(Payment received|Invoice issued)/.test(e.title)).every((e) => !BRIEFING_EVENTS.includes(e.type))).toBe(true);
+    expect(await db.q(sql`select 1 from insights.insight where kind = 'briefing' and (data->>'signals')::int >= ${events.filter((e) => BRIEFING_EVENTS.includes(e.type)).length}`)).not.toHaveLength(0);
   }, 180_000);
 });

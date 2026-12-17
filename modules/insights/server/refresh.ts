@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { EventHandlerDef } from "@amax/core";
 import { EVENTS as DELIVERY, type ReleaseDeployed } from "@amax/delivery/contracts";
 import { EVENTS as FINANCE } from "@amax/finance/contracts";
@@ -5,12 +6,15 @@ import { startWorkflow } from "@amax/workflows";
 import { JOBS } from "../contracts";
 
 const thisHour = () => new Date().toISOString().slice(0, 13);
+const FINISHED = ["completed", "failed", "cancelled"];
 
 const refreshOn = (id: string, event: string, counts: (payload: Record<string, unknown>) => boolean): EventHandlerDef => ({
   id, event,
   async handle({ tx, tenantId, event: e }) {
     if (!counts(e.payload)) return;
-    await startWorkflow(tenantId, JOBS.briefing, {}, { tx, key: `${JOBS.briefing}:refresh:${thisHour()}`, startedBy: "insights" });
+    const prefix = `${JOBS.briefing}:refresh:${thisHour()}`;
+    const [{ done }] = await tx.execute(sql`select count(*)::int as done from workflows.run where workflow = ${JOBS.briefing} and key like ${`${prefix}:%`} and status in (${sql.join(FINISHED.map((f) => sql`${f}`), sql`, `)})`);
+    await startWorkflow(tenantId, JOBS.briefing, {}, { tx, key: `${prefix}:${done}`, startedBy: "insights" });
   },
 });
 

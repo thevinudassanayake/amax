@@ -2,7 +2,8 @@ import { sql } from "drizzle-orm";
 import type { Tx } from "@amax/db";
 import { addDays } from "./days";
 import { asDay } from "./read";
-import type { Fetcher } from "./research";
+import { guardedFetch, type Fetcher } from "./fetch-guard";
+import { rssLink } from "./rss";
 import type { Source } from "./research-sources";
 
 /** One news article, as the trends agent reads it. */
@@ -19,7 +20,7 @@ const tag = (item: string, name: string) => plain(new RegExp(`<${name}[^>]*>([\\
 /** The articles in an RSS news feed that carry a title, an https link and a date. Items without a date cannot be placed in the week and are left out. */
 export function parseNews(source: Pick<Source, "name">, body: string): NewsItem[] {
   return body.split(/<item[\s>]/i).slice(1).flatMap((item) => {
-    const link = tag(item, "link"), title = tag(item, "title"), stamp = Date.parse(tag(item, "pubDate"));
+    const link = rssLink(item), title = tag(item, "title"), stamp = Date.parse(tag(item, "pubDate"));
     if (!title || !/^https:\/\/\S+$/.test(link) || Number.isNaN(stamp)) return [];
     return [{ feed: source.name, url: link, title: title.slice(0, 300), summary: tag(item, "description").slice(0, 600), publishedOn: new Date(stamp).toISOString().slice(0, 10) }];
   });
@@ -27,17 +28,17 @@ export function parseNews(source: Pick<Source, "name">, body: string): NewsItem[
 
 const TIMEOUT_MS = 15_000;
 
-/** Reads each approved news feed; a feed that cannot be read is skipped. */
-export async function readNews(sources: Source[], fetcher: Fetcher): Promise<NewsItem[]> {
+/** Reads each approved news feed. A feed that cannot be read is named in `failed`, apart from one that had no articles. */
+export async function readNews(sources: Source[], fetcher: Fetcher): Promise<{ items: NewsItem[]; failed: string[] }> {
   const read = await Promise.all(sources.map(async (s) => {
     try {
-      const res = await fetcher(s.url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "user-agent": "amax-market-research" } });
-      return res.ok ? parseNews(s, await res.text()) : [];
+      const res = await guardedFetch(fetcher, s.url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "user-agent": "amax-market-research" } });
+      return res.ok ? parseNews(s, await res.text()) : null;
     } catch {
-      return [];
+      return null;
     }
   }));
-  return read.flat();
+  return { items: read.flatMap((r) => r ?? []), failed: sources.filter((_, i) => read[i] === null).map((s) => s.name) };
 }
 
 export const saveNews = async (tx: Tx, tenantId: string, who: string, items: NewsItem[]) => {

@@ -10,7 +10,7 @@ import { sharedDb, T } from "./db";
 
 const step = { recordToolCall: () => undefined, recordCost: () => undefined };
 const PAGE = "https://news.example.test/search-page";
-const text = `<html><body><p>Cloud firms: Lumen Labs and Zeta Corp lead. Read ${PAGE}/story-1</p></body></html>`;
+const text = `<html><body><p>Cloud firms: Lumen Labs and Zeta Corp lead. <a href="/search-page/story-1">Story one</a></p></body></html>`;
 const pages = async () => ({ ok: true, text: async () => text });
 const find = (id: string, url: string, firms: string[]) => ({ toolCalls: [{ type: "tool_use" as const, id, name: "propose_suggestion", input: { kind: FIND_KIND, target: { type: "insights.market", id, label: id }, title: id, confidence: 0.9,
   proposed: { type: "article", url, title: `Story ${id}`, publishedOn: "2026-10-12", firms, writer: "other" } } }] });
@@ -32,9 +32,26 @@ describe.skipIf(!hasDb)("212 the agent searches the approved pages (Postgres)", 
     const [saved] = await db.q(sql`select url, firms, writer from insights.article where url = ${`${PAGE}/story-1`}`);
     expect([saved.firms, saved.writer]).toEqual([["Lumen Labs"], "other"]);
     expect((await db.q(sql`select 1 from insights.article where url like 'https://elsewhere%'`)).length).toBe(0);
+    expect(provider.calls[0].messages[0]).toBeDefined();
     configureAi({ provider: fakeProvider([() => { throw new Error("rejected key"); }]), db: db.app, model: "claude-haiku-5-5" });
     const out = await writeFacts(T, step, pages);
     expect(out.summary).toMatch(/^3 of 3 figures written/);
     expect((await db.q(sql`select 1 from insights.insight where key = 'market:position' and superseded_at is null`)).length).toBe(1);
+  }, 240_000);
+
+  it.each([
+    ["the agent call fails", () => { throw new Error("rejected key"); }, /could not read.*nothing saved/],
+    ["the agent finds nothing", () => ({ text: "Done." }), /^0 new from/],
+  ])("AC16 when %s nothing is stored, and the page itself is never stored as an article", async (_name, reply, summary) => {
+    const db = use();
+    configureAi({ provider: fakeProvider([reply as never]), db: db.app, model: "claude-haiku-5-5" });
+    const before = (await db.q(sql`select 1 from insights.article`)).length;
+    expect((await searchMarket(T, step, pages)).summary).toMatch(summary);
+    expect((await db.q(sql`select 1 from insights.article`)).length).toBe(before);
+  }, 240_000);
+
+  it("AC17 a page that redirects to a private address is not read", async () => {
+    const redirect = async () => ({ ok: false, status: 302, headers: { get: () => "http://169.254.169.254/latest" }, text: async () => "" });
+    expect((await searchMarket(T, step, redirect)).summary).toMatch(/^No approved page could be read/);
   }, 240_000);
 });
