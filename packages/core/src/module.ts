@@ -99,7 +99,7 @@ export type ToolService = { spec: { name: string } };
 export type CardLine = { label: string; value: string; copy?: boolean };
 export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
 /** 073: what chat offers for a pinned record, keyed by the pin's read tool: e.g. "Approve this timesheet" for a pinned week. */
-export type PinSuggestion = { tool: string; suggest: (viewer: never, args: Record<string, unknown>) => Promise<{ label: string; prompt: string; tool: string }[]> };
+export type PinSuggestion = { tool: string; suggest: (viewer: never, args: Record<string, unknown>) => Promise<{ label: string; prompt: string; tool: string; exclusive?: boolean }[]> };
 /**
  * 073: how a confirm card presents itself, all optional. `kind` names the action ("Log time"), `figure` is the one number
  * to check ("1.5 h") beside its `subject` and `detail`, `who` says whose record it is, `confirm` labels the button

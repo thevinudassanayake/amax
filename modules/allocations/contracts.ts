@@ -68,3 +68,4 @@ export const capacityIn = (periods: EmploymentPeriod[], month: string) => Math.r
 
 export { monthOutlook, type MonthOutlook } from "./server/outlook";
 export { windowMonths } from "./server/months";
+export { skillHolders } from "./server/skill-holders";

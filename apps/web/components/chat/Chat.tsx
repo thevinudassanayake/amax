@@ -178,7 +178,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
       if (pin) {
         setPins([pin]);
         announce(`${pin.label} added to chat`);
-        if (added && !d.prompt && !d.intent && !d.take && latest.current.signedIn) void latest.current.send(`Tell me about ${pin.label}`, [pin]);
+        if (added && !d.prompt && !d.intent && !d.take && !d.quiet && latest.current.signedIn) void latest.current.send(`Tell me about ${pin.label}`, [pin]);
         if (d.take && latest.current.signedIn) void latest.current.take(d.take);
       }
       if (d.intent) {

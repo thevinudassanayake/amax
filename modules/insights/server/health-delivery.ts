@@ -5,7 +5,7 @@ import type { Delivery, Level, ProjectRow } from "./health-types";
 import { horizonDays, moduleOn } from "./health-scope";
 import { liveInsights } from "./store";
 
-export const levelOf = (percent: number): Level => (percent >= 60 ? "bad" : percent >= 25 ? "warn" : "ok");
+export const levelOf = (percent: number): Level => (percent >= 60 ? "bad" : percent >= 30 ? "warn" : "ok");
 
 export async function delivery(tx: Tx, v: Viewer, horizon: Horizon): Promise<Delivery> {
   const reach = horizonDays(horizon);

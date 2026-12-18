@@ -19,7 +19,7 @@ describe.skipIf(!hasDb)("081 amendment 4: the board leads like Team time (Postgr
     expect(page).toContain('href="/delivery/releases/CON/v2.5.0"');
     expect(page).toMatch(/aria-label="\d+ of \d+ tasks done: \d+ by agents, \d+ by people[^"]*, \d+ open"/);
     expect(page).toMatch(/data-pin="[^"]*Contoso Portal v2\.5\.0/);
-    expect(page).toContain('<p class="lede">Sprint 18 runs Mon Oct 12 to Fri Oct 23. Released means it reached Prod.</p>');
+    expect(page).toContain('<p class="lede">Sprint 18 runs Mon Oct 5 to Fri Oct 23. Released means it reached Prod.</p>');
     expect(page).not.toMatch(/proposals? in flight/);
     // The band sits between the tabs and the board (AC-45: the board itself is unchanged).
     expect(page.indexOf("dv-band")).toBeGreaterThan(page.indexOf('aria-label="Project sections"') === -1 ? 0 : page.indexOf('aria-label="Project sections"'));

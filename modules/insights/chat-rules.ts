@@ -13,6 +13,7 @@ export const insightRules = `On the Insights tab:
 - "What needs me this week" is the attention part, in the order the tool returns it, each with its detail.
 - If a part is missing from the tool result, its module isn't installed or the user may not see it: say so in one line and do not guess.
 - Recording or dismissing an insight is a change: call record_insight or dismiss_insight and let the confirm card do the rest.
+- A row on "Projects at risk" has a Suggestion. When the user accepts, changes or dismisses it, call decide_risk_suggestion with the pinned row's id and let the confirm card do the rest; it only records who decided and when and changes nothing in the project. Discussing it records nothing.
 - Asked from a card on "Projects at risk" (a project's name with a question about it): talk like a colleague, not a report, in plain
   words and short paragraphs. Never explain how a percentage is worked out. Delivery: a short summary of how the project is doing, then
   two to four suggestions of what to do, each starting with a colour marker: 🔴 do it now, 🟠 do it soon, 🟢 keep an eye on it.

@@ -108,7 +108,7 @@ describe.skipIf(!hasDb)("delivery against Postgres", () => {
     const now = new Date("2026-10-16T15:00:00Z");
     const shipped = await shippedPerWeek(maya, now);
     expect(shipped.labels).toEqual(["W35", "W36", "W37", "W38", "W39", "W40", "W41", "W42"]);
-    expect(shipped.values).toEqual([2, 3, 1, 4, 3, 5, 1, 0]);
+    expect(shipped.values).toEqual([2, 3, 1, 4, 3, 5, 0, 1]);
     // Same source as the phase card: October's weeks sum to the month's count once September's days are out.
     const [{ n }] = await withTenant(app, T, (tx) => tx.execute(sql`select count(*)::int as n from delivery.proposal where phase = 'released' and released_at >= '2026-09-28' and released_at < '2026-10-01'`));
     expect(shipped.values.slice(5).reduce((a, b) => a + b, 0) - Number(n)).toBe((await phaseCounts(maya, now)).releasedThisMonth);
@@ -142,7 +142,7 @@ describe.skipIf(!hasDb)("delivery against Postgres", () => {
       await withTenant(app, T, (tx) => tx.execute(sql`update delivery.proposal set released_at = '2026-10-20T10:00:00Z' where key = 'HRI-100'`));
       try {
         expect((await phaseCounts(maya)).releasedThisMonth).toBe(4);
-        expect((await shippedPerWeek(maya)).values.slice(-3)).toEqual([4, 1, 0]);
+        expect((await shippedPerWeek(maya)).values.slice(-3)).toEqual([4, 0, 1]);
       } finally {
         await withTenant(app, T, (tx) => tx.execute(sql`update delivery.proposal set released_at = '2026-10-01T09:00:00Z' where key = 'HRI-100'`));
       }

@@ -36,4 +36,10 @@ describe("070 amendment 4: the page chat is on", () => {
     expect((await pageInfo(withPin, registry, viewer, "/time/my/2026-W41", [{ tool: "read", args: {} }]))?.suggestions)
       .toEqual([{ label: "Submit", prompt: "Submit from the pin" }, { label: "Read", prompt: "Read" }, { label: "Fourth", prompt: "Fourth" }]);
   });
+
+  it("211 AC8 an exclusive pin offer is the only suggestion, so the page's own questions do not crowd it out", async () => {
+    const offer = { label: "Do the thing", prompt: "Do the thing", tool: "submit", exclusive: true };
+    const withPin = [{ ...mods[0], pinSuggestions: [{ tool: "read", suggest: async () => [offer] }] }] as unknown as ModuleManifest[];
+    expect((await pageInfo(withPin, registry, viewer, "/time/my/2026-W41", [{ tool: "read", args: {} }]))?.suggestions).toEqual([{ label: "Do the thing", prompt: "Do the thing" }]);
+  });
 });

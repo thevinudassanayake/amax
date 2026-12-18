@@ -58,9 +58,9 @@ describe.skipIf(!hasDb)("081 amendment 3: every Delivery pin offers what fits it
   });
 
   it("AC30 (revised) a verified proposal in a release that isn't live offers that release's next deployment, first", async () => {
-    const p12 = await id(sql`select id from delivery.proposal where key = 'CON-012'`);
+    const p12 = await id(sql`select pr.id from delivery.proposal pr join delivery.release r on r.id = pr.release_id where r.version = 'v1.8.0' and pr.phase = 'verified' order by pr.key limit 1`);
     const got = await labels("get_proposal", maya, { proposalId: p12 });
-    expect(got[0]).toMatch(/^Record a deployment of CON v2\.4\.0 to \w+$/);
+    expect(got[0]).toMatch(/^Record a deployment of FLT v1\.8\.0 to \w+$/);
     // Without the deployment permission, it isn't offered.
     expect((await labels("get_proposal", await db.as("maya", "Leadership"), { proposalId: p12 })).some((l) => l.startsWith("Record a deployment"))).toBe(false);
   });
@@ -70,12 +70,12 @@ describe.skipIf(!hasDb)("081 amendment 3: every Delivery pin offers what fits it
     const live = await db.q(sql`select r.version from delivery.release r join delivery.project p on p.id = r.project_id where p.key = 'CON'
       and exists (select 1 from delivery.deployment d where d.release_id = r.id and d.released and d.voided_at is null) limit 1`);
     expect(await labels("get_release", maya, { releaseId: await rel(live[0].version as string) })).toEqual([`Re-tag CON ${live[0].version as string}`]);
-    const out = await labels("get_release_history", maya, { releaseId: await rel("v2.4.0") });
-    expect(out[0]).toBe("Record a deployment of CON v2.4.0 to UAT");
     const flt = await id(sql`select r.id from delivery.release r join delivery.project p on p.id = r.project_id where p.key = 'FLT' and r.version = 'v1.8.0'`);
+    const out = await labels("get_release_history", maya, { releaseId: flt });
+    expect(out[0]).toBe("Record a deployment of FLT v1.8.0 to UAT");
     expect((await labels("get_release", maya, { releaseId: flt }))[0]).toBe("Record a deployment of FLT v1.8.0 to UAT");
-    expect(out.slice(1)).toEqual(["Change the proposals in CON v2.4.0", "Re-tag CON v2.4.0"]);
-    expect(await labels("get_release", leadership, { releaseId: await rel("v2.4.0") })).toEqual([]);
+    expect(out.slice(1)).toEqual(["Change the proposals in FLT v1.8.0", "Re-tag FLT v1.8.0"]);
+    expect(await labels("get_release", leadership, { releaseId: flt })).toEqual([]);
   });
 
   it("AC61 a release still testing in Prod offers finishing it there, as the table's Finish Prod", async () => {

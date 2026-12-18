@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { FixtureSeed } from "@amax/core";
 import { contextFor } from "@amax/core/server";
 import { getPerson } from "@amax/hr/contracts";
+import { seedPromotions } from "./promotions";
 import { HISTORY, IMPORT_SOURCE, IMPORTED_THROUGH, KASUN, PROPOSED } from "./kasun";
 
 const later = (iso: string, seconds: number) => new Date(Date.parse(iso) + seconds * 1000).toISOString();
@@ -11,6 +12,7 @@ const JOB = "career.fixtures";
 // technologies per project, and the agent's two proposals. Safe to re-run.
 export const careerFixtures: FixtureSeed = async ({ tx, tenantId, shared }) => {
   await tx.execute(sql`insert into career.settings (tenant_id, today) values (${tenantId}, ${shared.today}) on conflict (tenant_id) do update set today = excluded.today`);
+  await seedPromotions(tx, tenantId);
   const kasun = await getPerson(tx, contextFor.job(tenantId, JOB), KASUN);
   if (!kasun) return;
   await tx.execute(sql`insert into career.import (tenant_id, person_id, through, source, imported_by) values (${tenantId}, ${kasun.id}, ${IMPORTED_THROUGH}, ${IMPORT_SOURCE}, ${JOB}) on conflict do nothing`);

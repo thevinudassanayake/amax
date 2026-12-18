@@ -96,18 +96,16 @@ test("AC2 proposals show the phase bar and the full list", async ({ page }) => {
   await expect(await shipped("AMX")).toHaveText("Released · from repo");
 });
 
-test("AC2 releases: the map, and a promotion asked of amax reaches the next environment", async ({ page }) => {
+test("AC2 releases: the map, rows say what's next, and a release already live in Prod offers no deployment", async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, "sahan@lumenlabs.test", "/delivery/releases");
-  // 081 amendment 5 (AC-61): rows say what's next; the row's pin records it.
+  // 081 amendment 5 (AC-61): rows say what's next; the row's pin records it. 211 puts Contoso v2.4.0 in Prod on Oct 15, so its row reads Live.
   await expect(page.locator("tr", { hasText: "v1.8.0" })).toContainText("Retry UAT");
   const row = page.locator("tr", { hasText: "v2.4.0" });
-  await expect(row).toContainText("Next: UAT");
+  await expect(row).toContainText("Live");
   await expect(page.locator(".card.flush tbody tr button:not([data-pin])")).toHaveCount(0);
   await row.getByRole("button", { name: "Add Contoso Portal v2.4.0 to chat" }).press("Enter");
-  const next = page.getByRole("list", { name: "Suggestions for this page" }).getByRole("button", { name: "Record a deployment of CON v2.4.0 to UAT", exact: true });
-  await askAndConfirm(page, next, { pin: "Contoso Portal v2.4.0", prompt: "Record a deployment of CON v2.4.0 to UAT", confirm: "Record" });
-  await expect(page.locator("tr", { hasText: "v2.4.0" })).toContainText("Next: Prod");
+  await expect(page.getByRole("list", { name: "Suggestions for this page" }).getByRole("button", { name: /^Record a deployment of CON v2\.4\.0/ })).toHaveCount(0);
   expect(await axe(page)).toEqual([]);
 });
 
@@ -323,7 +321,7 @@ test("081 amendment 4 the board leads with Repo sync when a push was refused, th
   await expect(sync.locator("details")).not.toHaveAttribute("open", "");
   await expect(page.locator(".dv-track")).toHaveAttribute("aria-label", /^v2\.5\.0, \d+ proposals?: Dev /);
   await expect(page.locator(".dv-band .bar")).toHaveAttribute("aria-label", /^\d+ of \d+ tasks done: \d+ by agents, \d+ by people/);
-  await expect(page.locator(".lede").first()).toHaveText("Sprint 18 runs Mon Oct 12 to Fri Oct 23. Released means it reached Prod.");
+  await expect(page.locator(".lede").first()).toHaveText("Sprint 18 runs Mon Oct 5 to Fri Oct 23. Released means it reached Prod.");
   expect(await axe(page)).toEqual([]);
   await page.locator(".dv-band .fig a").first().click();
   await expect(page).toHaveURL(/\/delivery\/releases\/CON\/v2\.5\.0$/);

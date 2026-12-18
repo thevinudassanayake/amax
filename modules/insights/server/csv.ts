@@ -22,6 +22,6 @@ export function boardPackCsv(r: Insights) {
     ...live("Headcount", `${h.start} on Jan 1 to ${h.now} now`, r.talent.headcount, r.today),
     ...live("Attrition, 12 months", h.attrition === null ? "" : `${h.attrition}% (${h.leavers} left)`, r.talent.headcount, r.today),
     ...live("Certifications", c ? `${c.valid}, ${c.expiring} expire in 90 days` : "", r.talent.certifications, r.today),
-    ...live("Open pipeline (USD)", p ? `${Math.round(Number(p.open))} across ${p.count} deals` : "", r.market.pipeline, r.today),
+    ...live("Open pipeline (USD)", p ? `${p.open === null ? "hidden" : Math.round(Number(p.open))} across ${p.count} deals` : "", r.market.pipeline, r.today),
   ]);
 }

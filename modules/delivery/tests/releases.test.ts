@@ -108,6 +108,7 @@ describe.skipIf(!hasDb)("voiding only un-releases through the record that releas
     await loadFixtures(app, [{ id: "auth", fixtures: [authFixtures] }, delivery], lumen);
     const [u] = await withTenant(app, T, (tx) => tx.execute(sql`select id from auth.user where email = 'sahan@lumenlabs.test'`));
     sahan = (await withTenant(app, T, (tx) => viewerForUser(tx, T, u.id as string)))!;
+    await voidDeployment(ctxFor(sahan), { projectKey: "CON", version: "v2.4.0", environment: "Prod", reason: "reset" });
     await recordDeployment(ctxFor(sahan), { projectKey: "CON", version: "v2.4.0", environment: "Prod" });
   });
   afterAll(() => t?.drop());

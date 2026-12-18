@@ -3,6 +3,7 @@ import type { Tx } from "@amax/db";
 import { can, type Viewer } from "@amax/auth";
 import type { Confidence, Horizon, InsightKind, InsightRef, InsightSource } from "../contracts";
 import { wide } from "./health-scope";
+import { seesMoney, seesNames, withoutMoney, withoutNames } from "./money";
 import { asDay, READ } from "./read";
 
 const INSIGHT = sql`select i.*, coalesce((select json_agg(json_build_object('label', s.label, 'evidenceRef', s.evidence_ref) order by s.position)
@@ -27,13 +28,20 @@ export const sees = (v: Viewer, i: { scope: string | null; needs: string | null;
   return i.sources.length > 0 && can(v, READ, at) && (!i.needs || can(v, i.needs, at)) && ofMyProjects(v, i.data);
 };
 
+/** The insight as this viewer may read it: an opportunity card without Finance read has no money, without People read no names. */
+const shown = (v: Viewer, i: InsightRef) => {
+  if (i.kind !== "opportunity") return i;
+  const o = seesMoney(v) ? i : withoutMoney(i);
+  return seesNames(v) ? o : withoutNames(o);
+};
+
 const live = sql`i.superseded_at is null and i.dismissed_at is null`;
 
 export async function liveInsights(tx: Tx, v: Viewer, o: { kind?: InsightKind; horizon?: Horizon } = {}) {
   const kind = o.kind ? sql`and i.kind = ${o.kind}` : sql``;
   const horizon = o.horizon === "90d" ? sql`and i.horizon = '90d'` : sql``;
   const rows = await tx.execute(sql`${INSIGHT} where ${live} ${kind} ${horizon} order by i.rank, i.as_of desc, i.recorded_at`);
-  return rows.map(toInsight).filter((i) => sees(v, i));
+  return rows.map(toInsight).filter((i) => sees(v, i)).map((i) => shown(v, i));
 }
 
 /** One insight the viewer may see, current or not, or null. */
@@ -41,5 +49,5 @@ export async function insightById(tx: Tx, v: Viewer, id: string) {
   const [r] = await tx.execute(sql`${INSIGHT} where i.id = ${id}`);
   const i = r ? toInsight(r) : null;
   if (!i || !sees(v, i)) return null;
-  return { ...i, current: r.superseded_at === null && r.dismissed_at === null, dismissedBy: (r.dismissed_by as string | null) ?? null };
+  return { ...shown(v, i), current: r.superseded_at === null && r.dismissed_at === null, dismissedBy: (r.dismissed_by as string | null) ?? null };
 }

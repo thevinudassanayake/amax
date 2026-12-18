@@ -1,14 +1,15 @@
 import { sql } from "drizzle-orm";
 import type { FixtureSeed } from "@amax/core";
 import type { Tx } from "@amax/db";
+import { seedReviews } from "./reviews";
 
 // Delivery data from fixtures.md: 3 projects; 37 proposals in flight (6 proposed, 4 planned,
 // 18 building, 9 verified) and 5 released this month; the Contoso board; four active releases and
 // the older ones behind "Shipped to Prod per week".
 const PROJECTS = [
-  { key: "CON", color: "violet", sprint: "Sprint 18", start: "2026-10-12", end: "2026-10-23", done: 9, total: 16, health: "on-track", risk: null, margin: 38.2, next: "v2.5.0, Nov 28", goLive: "2026-10-18" },
+  { key: "CON", color: "violet", sprint: "Sprint 18", start: "2026-10-05", end: "2026-10-23", done: 9, total: 16, health: "on-track", risk: null, margin: 38.2, next: "v2.5.0, Nov 25", goLive: "2026-11-25" },
   { key: "FLT", color: "amber", sprint: "Sprint 11", start: "2026-10-12", end: "2026-10-23", done: 5, total: 16, health: "at-risk", risk: 71, margin: 29.6, next: "v1.8.0, retry UAT", goLive: "2026-10-23" },
-  { key: "HRI", color: "pink", sprint: "Kanban", start: "2026-10-12", end: "2026-10-23", done: 14, total: 17, health: "on-track", risk: null, margin: 41.0, next: "v0.9.3, Nov 6", goLive: "2026-10-23" },
+  { key: "HRI", color: "pink", sprint: "Kanban", start: "2026-10-12", end: "2026-10-23", done: 14, total: 17, health: "on-track", risk: null, margin: 41.0, next: "v0.9.3, Nov 6", goLive: "2026-10-21" },
 ];
 
 type P = { key: string; title: string; phase: string; done?: number; total?: number; est?: number; owner?: string; agent?: string; release?: string; releasedAt?: string };
@@ -54,17 +55,17 @@ function fillers(): P[] {
 }
 
 // Shipped to Prod per week, W35 to W39 (the mock's 2, 3, 1, 4, 3): one older release a week; then
-// FLT's Oct 6 hotfix, the fifth "released this month" (W40 and W41 come out 5 and 1, W42 0: the
+// FLT's Oct 13 hotfix, the fifth "released this month" (W40 comes out 5, W41 0, W42 1: the
 // mock's own 4 and 6 contradict its "5 released this month"; see the module README).
 const SHIPPED: { project: string; version: string; day: string; n: number; title?: string }[] = [
   { project: "FLT", version: "v1.7.0", day: "2026-08-26", n: 2 }, { project: "HRI", version: "v0.9.0", day: "2026-09-02", n: 3 },
   { project: "FLT", version: "v1.7.1", day: "2026-09-09", n: 1 }, { project: "HRI", version: "v0.9.1", day: "2026-09-16", n: 4 },
-  { project: "FLT", version: "v1.7.2", day: "2026-09-23", n: 3 }, { project: "FLT", version: "v1.7.3", day: "2026-10-06", n: 1, title: "Login hotfix" },
+  { project: "FLT", version: "v1.7.2", day: "2026-09-23", n: 3 }, { project: "FLT", version: "v1.7.3", day: "2026-10-13", n: 1, title: "Login hotfix" },
 ];
 
 const RELEASES: { project: string; version: string; deployments: [string, string, string, string?, string?][] }[] = [
   { project: "CON", version: "v2.5.0", deployments: [] },
-  { project: "CON", version: "v2.4.0", deployments: [["Dev", "deployed", "2026-10-12T09:00:00Z"], ["QA", "testing", "2026-10-15T09:00:00Z"]] },
+  { project: "CON", version: "v2.4.0", deployments: [["Dev", "deployed", "2026-10-12T09:00:00Z"], ["QA", "deployed", "2026-10-13T09:00:00Z"], ["UAT", "deployed", "2026-10-14T09:00:00Z"], ["Prod", "deployed", "2026-10-15T14:00:00Z"]] },
   { project: "FLT", version: "v1.8.0", deployments: [["Dev", "deployed", "2026-10-08T09:00:00Z"], ["QA", "deployed", "2026-10-12T09:00:00Z"],
     ["UAT", "rolled-back", "2026-10-14T11:00:00Z", "waiting on Maya 2 d", "1190"]] },
   { project: "HRI", version: "v0.9.2", deployments: [["Dev", "deployed", "2026-09-22T09:00:00Z"], ["QA", "deployed", "2026-09-25T09:00:00Z"], ["UAT", "deployed", "2026-09-29T09:00:00Z"], ["Prod", "deployed", "2026-10-01T09:00:00Z"]] },
@@ -132,7 +133,7 @@ export const deliveryFixtures: FixtureSeed = async ({ tx, tenantId, shared }) =>
   const nimal = await userId(tx, "nimal"), ayesha = await userId(tx, "ayesha");
   const FEED = [
     { at: "2026-10-16T11:56:00Z", actor: "agent:claude", kind: "agent", for: nimal, project: "CON", text: "finished task 3 of CON-014 Invoice export", detail: "1.5 h logged from commit a91f3c2" },
-    { at: "2026-10-15T09:10:00Z", actor: ayesha ? `user:${ayesha}` : "user:fixture", kind: "user", for: null, project: "CON", text: "promoted Contoso v2.4.0 to QA", detail: "Confirmed by pipeline run 1182" },
+    { at: "2026-10-15T14:05:00Z", actor: ayesha ? `user:${ayesha}` : "user:fixture", kind: "user", for: null, project: "CON", text: "promoted Contoso v2.4.0 to Prod", detail: "Confirmed by pipeline run 1182" },
     { at: "2026-10-13T16:40:00Z", actor: "agent:specclaw", kind: "agent", for: null, project: "CON", text: "verified CON-012 SSO token refresh", detail: "4 of 4 criteria pass, tagged v2.4.0" },
   ];
   const fed = await tx.execute(sql`select 1 from delivery.activity limit 1`);
@@ -177,4 +178,5 @@ export const deliveryFixtures: FixtureSeed = async ({ tx, tenantId, shared }) =>
     const week = new Date(Date.UTC(2026, 7, 24 + i * 7)).toISOString().slice(0, 10);
     await tx.execute(sql`insert into delivery.weekly_stat (tenant_id, project_id, week, planned, done) values (${tenantId}, null, ${week}, ${WEEKLY.planned[i]}, ${WEEKLY.done[i]}) on conflict do nothing`);
   }
+  await seedReviews(tx, tenantId, ids);
 };

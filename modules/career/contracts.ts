@@ -3,6 +3,7 @@
 import { sql } from "drizzle-orm";
 import type { Tx } from "@amax/db";
 
+export { promotionsBetween, type Promotion } from "./server/promotions";
 export type { AllocationMonth, CareerEvent, CareerKind, Certification, GradeChange, Joined, Move, Project, Proposal, Technology, Trace } from "./layout/events";
 
 export const EVENTS = { technologyTagged: "career.technology.tagged" } as const;

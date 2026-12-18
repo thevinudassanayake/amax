@@ -26,6 +26,6 @@ describe.skipIf(!hasDb)("without time (Postgres)", () => {
   it("AC4 without time installed the financials still add up, and the T&M contract keeps its recorded hours", async () => {
     expect(db.modules.map((m) => m.id)).not.toContain("time");
     const f = (await db.registry.call(await db.as("maya", "Finance"), "get_financials", {}, { source: "mcp" })) as Financials;
-    expect([f.contractValue, f.invoiced, f.contracts[1].next]).toEqual(["774000.00", "418200.00", "$14,200 of October hours to date, not yet invoiced"]);
+    expect([f.contractValue, f.invoiced, f.contracts[1].next]).toEqual(["774000.00", "478200.00", "$14,200 of October hours to date, not yet invoiced"]);
   }, 60_000);
 });
