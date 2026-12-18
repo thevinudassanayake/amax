@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { hasDb } from "@amax/db/testdb";
 import { defineWorkflow, step } from "@amax/workflows";
 import { createPostgresEngine, setWorkflowEngine, workflowRegistry } from "@amax/workflows/server";
@@ -31,7 +31,10 @@ describe.skipIf(!hasDb)("208 the briefing refreshes on an event (Postgres engine
     }));
     const engine = createPostgresEngine({ db: db.app, registry });
     setWorkflowEngine(async () => engine);
-    const fire = (handler: typeof briefingOnRelease, payload: Record<string, unknown>) => db.tx((tx) => handler.handle({ tx, tenantId: T, event: { id: "e", name: handler.event, payload } }));
+    const fire = async (handler: typeof briefingOnRelease, payload: Record<string, unknown>) => {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-16T10:30:00Z") });
+      try { await db.tx((tx) => handler.handle({ tx, tenantId: T, event: { id: "e", name: handler.event, payload } })); } finally { vi.useRealTimers(); }
+    };
     const burst = async (n: number) => { for (let i = 0; i < n; i++) await fire(briefingOnPayment, { paymentId: `p${i}` }); };
     const runs = async () => Number((await db.t.owner`select count(*)::int as n from workflows.run where workflow = 'insights.briefing' and started_by = 'insights'`)[0].n);
     const states = async () => (await db.t.owner`select status, lease is not null as claimed from workflows.run where workflow = 'insights.briefing' and started_by = 'insights' order by key`).map((r) => `${r.status}${r.claimed ? "+claimed" : ""}`);
