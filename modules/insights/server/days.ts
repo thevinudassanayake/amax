@@ -9,3 +9,7 @@ export const monthEnd = (month: string) => addDays(`${shiftMonth(month, 1)}-01`,
 export const monthsBack = (today: string, n: number) => Array.from({ length: n }, (_, i) => shiftMonth(today.slice(0, 7), i - n + 1));
 export const monthName = (month: string, style: "long" | "short" = "long") => new Date(at(`${month}-01`)).toLocaleDateString("en-US", { month: style, timeZone: "UTC" });
 export const shortDay = (iso: string) => new Date(at(iso)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+export const weekOf = (iso: string) => {
+  const from = addDays(iso, -((new Date(at(iso)).getUTCDay() + 6) % 7));
+  return { from, to: addDays(from, 6) };
+};

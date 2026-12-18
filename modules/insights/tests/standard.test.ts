@@ -8,6 +8,7 @@ import { matchSkills } from "../server/match";
 import { scanRisks } from "../server/risk";
 import type { Insights } from "../server/views";
 import { sharedDb, T } from "./db";
+import { writeSamples } from "./samples";
 import { installedModules } from "./installed";
 
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? (d.name === "node_modules" ? [] : files(join(dir, d.name))) : /\.tsx?$/.test(d.name) ? [join(dir, d.name)] : []);
@@ -20,7 +21,8 @@ describe("AC-4 module standard", () => {
     expect(outside.filter((f) => /@amax\/insights(?!\/contracts")/.test(readFileSync(f, "utf8")))).toEqual([]);
     expect(files(join(repoRoot, "modules/insights")).filter((f) => /from "@amax\/(?!core|db|auth|ui|mcp|chat|agents|workflows|ai|testing)[\w-]+\/(?!contracts")/.test(readFileSync(f, "utf8")))).toEqual([]);
     expect((await installedModules(["insights"])).map((m) => m.id)).not.toContain("insights");
-    expect(manifest.retention).toEqual([expect.objectContaining({ table: "insights.insight", period: "P2Y", start: { at: ["as_of"] }, action: "delete" })]);
+    expect(manifest.retention).toEqual([expect.objectContaining({ table: "insights.insight", period: "P2Y", start: { at: ["as_of"] }, action: "delete" }), expect.objectContaining({ table: "insights.decision", period: "P2Y", start: { at: ["decided_at"] }, action: "delete" }),
+      ...["firm", "market_page", "article", "review", "news_item"].map((t) => expect.objectContaining({ table: `insights.${t}`, period: "P2Y", action: "delete" }))]);
   }, 60_000);
 });
 
@@ -29,6 +31,7 @@ describe.skipIf(!hasDb)("without the optional modules (Postgres)", () => {
 
   it("AC2 AC4 the screen still reads, with the figures of missing modules left out and said so, and the agents skip what they can't read", async () => {
     const db = use();
+    await writeSamples(db);
     expect(db.modules.map((m) => m.id)).not.toContain("learning");
     const r = await db.call<Insights>("maya", "get_insights", {});
     expect(r.notes).toEqual(["Learning isn't installed, so certifications aren't counted."]);

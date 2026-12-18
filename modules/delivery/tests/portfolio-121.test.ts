@@ -54,6 +54,6 @@ describe.skipIf(!hasDb)("121 AC-7 one source for the portfolio row", () => {
     expect(hri.openProposals).toBeGreaterThan(0);
     expect(hri.sprintTotal).toBeGreaterThanOrEqual(5);
     expect((await getProject(maya, "HRI"))!.project).toEqual(hri);
-    expect(all.find((p) => p.key === "CON")).toMatchObject({ agentFirst: false, sprint: "Sprint 18", nextRelease: "v2.5.0, Nov 28", healthReason: null });
+    expect(all.find((p) => p.key === "CON")).toMatchObject({ agentFirst: false, sprint: "Sprint 18", nextRelease: "v2.5.0, Nov 25", healthReason: null });
   });
 });

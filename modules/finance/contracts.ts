@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
+import { mayRead, type Reader } from "./server/reader";
 import type { Tx } from "@amax/db";
-import { can, type Viewer } from "@amax/auth";
-import { isSystemContext, type ServiceContext } from "@amax/core/server";
 
 export const CONTRACT_KINDS = ["fixed", "tm", "retainer"] as const;
 export type ContractKind = (typeof CONTRACT_KINDS)[number];
@@ -23,10 +22,6 @@ export type PaymentRecorded = { paymentId: string; invoiceId: string; contractId
 
 export type ContractRef = { id: string; projectId: string; legalEntityId: string; kind: ContractKind; currency: string; value: string; invoiced: string; open: string };
 
-type Reader = Viewer | ServiceContext;
-const mayRead = (r: Reader, legalEntityId: string) =>
-  "actor" in r ? (r.viewer ? can(r.viewer as Viewer, "finance:read", { legalEntityId }) : isSystemContext(r)) : can(r, "finance:read", { legalEntityId });
-
 export async function listContractRefs(tx: Tx, reader: Reader): Promise<ContractRef[]> {
   const rows = await tx.execute(sql`select c.id, c.project_id, c.legal_entity_id, c.kind, c.currency, round(c.value, 2)::text as value,
       round(coalesce((select sum(i.subtotal) from finance.invoice i where i.contract_id = c.id), 0), 2)::text as invoiced,
@@ -37,6 +32,9 @@ export async function listContractRefs(tx: Tx, reader: Reader): Promise<Contract
     currency: String(r.currency), value: String(r.value), invoiced: String(r.invoiced), open: String(r.open),
   }));
 }
+
+export { recentMoney, type MoneyEvent } from "./server/recent";
+export { milestonesPaidInFull, type MilestoneDone } from "./server/milestone-done";
 
 export type ReadyLine = { draftId: string; contractId: string; projectId: string; description: string; amount: string };
 export type ReadyToInvoice = { currency: string; total: string; lines: ReadyLine[] };

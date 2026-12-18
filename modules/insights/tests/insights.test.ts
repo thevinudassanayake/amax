@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
+import { scanRisks } from "../server/risk";
 import type { Insights } from "../server/views";
 import { sharedDb, T } from "./db";
+import { writeSamples } from "./samples";
 
 const AU = "11111111-1111-4111-8111-1111111111a2";
 const SOURCE = { label: "the presales board", evidenceRef: "/presales" };
@@ -13,12 +15,13 @@ describe.skipIf(!hasDb)("insights (Postgres)", () => {
 
   it("AC1 every insight shown has a source linking to its evidence, a confidence and a date; one without a source is refused and never shown", async () => {
     const db = use();
+    await writeSamples(db);
     const r = await db.call<Insights>("maya", "get_insights", {});
     expect(r.briefing.map((b) => [b.title, b.confidence, b.asOf, b.sources.length])).toEqual([
       ["Fleet Tracker is drifting", "high", "2026-10-12", 3], ["You're ahead on agentic AI", "medium", "2026-10-12", 3], ["Bench risk in January", "medium", "2026-10-12", 2]]);
     expect(r.risks.filter((x) => x.data.tab === "delivery")).toEqual([]);
     expect(r.talent.headcount.value).toMatchObject({ start: 156, now: 184, growth: 17.9, attrition: 8.4, series: [159, 162, 164, 167, 169, 172, 176, 179, 181, 184] });
-    expect([r.talent.certifications?.value, r.talent.promoted?.data.count, r.market.win?.data.winRate, r.market.position?.data.shareOfVoice, r.trends.length]).toEqual([{ valid: 41, expiring: 6 }, 23, 38, 4.2, 4]);
+    expect([r.talent.certifications?.value, r.talent.promoted?.data.count, r.market.win?.data.winRate, r.market.position?.data.shareOfVoice, r.trends.length]).toEqual([{ valid: 41, expiring: 6 }, 23, 38, 4.2, 7]);
     expect(shown(r).every((i) => i.sources.length && i.sources.every((s) => /^(\/|https:\/\/)/.test(s.evidenceRef)) && i.confidence && i.asOf)).toBe(true);
 
     await expect(db.call("maya", "record_insight", { kind: "trend", title: "Unsourced", body: "No evidence", confidence: "low", asOf: "2026-10-16", sources: [] })).rejects.toThrow(/at least one source/);
@@ -28,7 +31,7 @@ describe.skipIf(!hasDb)("insights (Postgres)", () => {
     await db.t.owner`alter table insights.insight enable trigger insight_has_source`;
     const after = await db.call<Insights>("maya", "get_insights", { horizon: "12m" });
     expect(after.trends.map((t) => t.title)).not.toContain("Slipped past the check");
-    expect(after.trends).toHaveLength(5);
+    expect(after.trends).toHaveLength(8);
 
     const { insightId } = await db.call<{ insightId: string }>("maya", "record_insight", { kind: "trend", title: "=HYPERLINK(\"x\")", body: "Sourced", confidence: "low", asOf: "2026-10-16", data: { verdict: "watch" }, sources: [SOURCE] });
     const pack = await db.call<{ csv: string }>("maya", "get_insights", { format: "board-pack-csv" });
@@ -45,6 +48,7 @@ describe.skipIf(!hasDb)("insights (Postgres)", () => {
     expect(sarah.talent.headcount.value).toMatchObject({ now: 13 });
     expect(sarah.talent.certifications!.value.valid).toBeLessThan(41);
     expect([sarah.risks, sarah.briefing.map((b) => b.title)]).toEqual([[], ["You're ahead on agentic AI", "Bench risk in January"]]);
+    await scanRisks(T);
     const pm = await db.call<Insights>("sahan", "get_insights", {}, "PM");
     expect(pm.risks.some((x) => x.data.tab === "people")).toBe(true);
     expect([(await db.call<Insights>("maya", "get_insights", {})).market.utilisation?.value, pm.market.utilisation?.value]).toEqual([84, null]);

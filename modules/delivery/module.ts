@@ -84,6 +84,8 @@ export default defineModule({
     // 104 review round 4: a person's day of commits with their times (the day ledger), kept and deleted with the drafts.
     { table: "delivery.commit_ledger", label: "Commits the repo sync counted per day", subject: ["user_id"], fields: ["user_id", "commits"], class: "personal", period: "P7Y", start: { at: ["updated_at"] }, action: "delete" },
     { table: "delivery.commit_day_draft", label: "Hours the repo sync drafted", subject: ["user_id", "drafted_by"], fields: ["user_id", "drafted_by", "commit_ids", "source"], class: "personal", period: "P7Y", start: { at: ["drafted_at"] }, action: "delete" },
+    // 210: who recorded a project review and the note they wrote, kept with the delivery evidence.
+    { table: "delivery.project_review", label: "Who recorded a project review", subject: ["recorded_by"], fields: ["recorded_by", "note"], class: "personal", period: "P7Y", start: { at: ["recorded_at"] }, action: "anonymise" },
     // The Overview feed is recent news, not a record: its lines go after two years.
     { table: "delivery.activity", label: "Agent activity feed", subject: ["for_user_id", "actor_id"], fields: ["actor_id", "for_user_id", "text", "detail"], class: "personal", period: "P2Y", start: { at: ["at"] }, action: "delete" },
   ],

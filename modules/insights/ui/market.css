@@ -1,0 +1,9 @@
+.insights .how{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.insights .box{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--sunken);font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.insights .box b{color:var(--ink)}
+.insights .evidence summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}
+.insights .evidence ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.insights .src-all{margin-top:4px}
+.insights .src-all summary{cursor:pointer;font-weight:600;color:var(--ink-2);padding:2px 0;border-radius:6px;width:max-content}
+.insights .src-all summary:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.insights .src-all ul{margin:4px 0 0;padding-left:18px;display:grid;gap:3px}

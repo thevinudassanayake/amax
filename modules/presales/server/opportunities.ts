@@ -3,10 +3,9 @@ import { z } from "zod";
 import type { Tx } from "@amax/db";
 import { defineService, type ServiceContext } from "@amax/core/server";
 import { numberOf, OPEN_STAGES, STAGES, type Stage } from "../contracts";
+import { STAGE_CHANCE } from "./chances";
 import { actorOf, lockOpportunity, logChange, nameOf, NUMBER, ownerLink, toUsd } from "./common";
 
-/** The win chance a stage starts at when the mover doesn't give one. */
-export const STAGE_CHANCE: Record<Stage, number> = { "new-idea": 10, lead: 20, qualified: 30, proposal: 50, negotiation: 80, won: 100, lost: 0 };
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date, YYYY-MM-DD");
 const currency = z.string().regex(/^[A-Z]{3}$/, "a three-letter currency code, e.g. AUD");

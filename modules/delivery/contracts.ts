@@ -121,6 +121,8 @@ export async function listProjectRefs(tx: Tx): Promise<ProjectRef[]> {
 }
 
 export { listProjectSchedules, type ProjectSchedule } from "./server/schedule";
+export { listProjectReviews, type ProjectReviews } from "./server/reviews";
+export { recentDeployments, type DeploymentEvent } from "./server/recent";
 
 export async function getProjectRef(tx: Tx, keyOrId: string): Promise<ProjectRef | null> {
   const [r] = await tx.execute(sql`select id, key, name, client, billing, manager_user_id, manager_name, legal_entity_id from delivery.project where key = ${keyOrId} or id::text = ${keyOrId}`);

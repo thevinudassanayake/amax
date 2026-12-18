@@ -6,8 +6,8 @@ import { withdrawnIn } from "./readiness";
 
 export type ProjectSchedule = { id: string; key: string; goLiveDate: string | null; sprintStart: string | null; sprintDone: number; tasksLeft: number };
 
-type Reader = Viewer | ServiceContext;
-const mayRead = (r: Reader, at: { legalEntityId: string | null; projectId: string }) =>
+export type Reader = Viewer | ServiceContext;
+export const mayRead = (r: Reader, at: { legalEntityId: string | null; projectId: string }) =>
   "actor" in r ? (r.viewer ? can(r.viewer as Viewer, "delivery:read", at) : isSystemContext(r)) : can(r, "delivery:read", at);
 
 export async function listProjectSchedules(tx: Tx, reader: Reader, projectIds: string[]): Promise<ProjectSchedule[]> {

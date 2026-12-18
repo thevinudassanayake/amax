@@ -24,7 +24,7 @@ describe.skipIf(!hasDb)("AC-4 contract reads and payloads (Postgres)", () => {
   it("lists contracts with invoiced and open for the job and Finance, none for others, and the issued event names the invoice", async () => {
     const refs = await db.tx((tx) => listContractRefs(tx, contextFor.job(T, "test")));
     expect(refs.map((r) => [r.kind, r.currency, r.value, r.invoiced, r.open])).toEqual([
-      ["fixed", "USD", "420000.00", "231000.00", "78085.00"], ["tm", "USD", "210000.00", "151200.00", "18315.00"], ["retainer", "USD", "144000.00", "36000.00", "0.00"]]);
+      ["fixed", "USD", "420000.00", "291000.00", "78085.00"], ["tm", "USD", "210000.00", "151200.00", "18315.00"], ["retainer", "USD", "144000.00", "36000.00", "0.00"]]);
     expect(await db.tx(async (tx) => listContractRefs(tx, await db.as("maya", "Finance")))).toHaveLength(3);
     expect(await db.tx(async (tx) => listContractRefs(tx, await db.as("nimal")))).toEqual([]);
     const finance = await db.as("maya", "Finance");

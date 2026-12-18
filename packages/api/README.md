@@ -34,5 +34,10 @@ Public API, signed webhooks and rate limits (035). Owned by the platform team.
   the proxy limits pages. Limited requests are counted in `api.rate_limited`. The API's logs are
   kept by the 032 purge (`apiRetention`), not a job of their own.
 
+- **Outgoing requests to public hosts** (`safePost`, `safeRequest`, `safeGet`; one guard for every module): https only, no 
+  URL credentials, no internal names, and a connect-time lookup that refuses any non-public address, so a name 
+  can't be swapped for a private one between check and connect. Redirects are not followed; `safeGet` caps the 
+  body (1 MiB) and says when it cut the page (`truncated`).
+
 Tests: `pnpm vitest run --config ../../vitest.config.ts --dir packages/api` (needs
 `DATABASE_MIGRATE_URL`).
