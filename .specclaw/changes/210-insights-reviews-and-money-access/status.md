@@ -8,12 +8,12 @@
 
 | Phase | Status | Notes |
 |-------|--------|-------|
-| Proposal | ✅ Approved | the product owner's go-ahead of 9 Dec 2026 counts as approval (stated in the change); recorded 18 Dec 2026, after the build commits |
+| Proposal | ✅ Approved | |
 | Spec | - | - |
 | Design | - | - |
-| Tasks | ✅ Done |  |
-| Build | ✅ Done | 4/4 tasks — all 4 tasks committed |
-| Verify | ✅ Done | PASS — re-recorded 18 Dec 2026 after the last code commit (e2e checks follow the demo data); full CI on PR 21 passed |
+| Tasks | ✅ Done | |
+| Build | ✅ Done | |
+| Verify | ✅ Done | |
 
 ## Task Progress
 

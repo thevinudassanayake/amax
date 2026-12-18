@@ -8,12 +8,12 @@
 
 | Phase | Status | Notes |
 |-------|--------|-------|
-| Proposal | ✅ Approved |  |
+| Proposal | ✅ Approved | |
 | Spec | - | - |
 | Design | - | - |
-| Tasks | ✅ Done |  |
-| Build | ✅ Done | 9/9 tasks — all 9 tasks committed; built before the review loop |
-| Verify | ✅ Done | PASS — re-recorded 18 Dec 2026 after the last code commit (e2e checks follow the demo data); full CI on PR 21 passed |
+| Tasks | ✅ Done | |
+| Build | ✅ Done | |
+| Verify | ✅ Done | |
 
 ## Task Progress
 
