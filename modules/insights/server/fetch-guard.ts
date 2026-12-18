@@ -8,7 +8,7 @@ const MAX_HOPS = 3;
 
 export const publicFetch: Fetcher = async (url, init) => {
   const got = await safeGet(url, { headers: init.headers, signal: init.signal });
-  return { ok: got.status >= 200 && got.status < 300, status: got.status, headers: { get: (name) => got.headers[name.toLowerCase()] ?? null }, text: async () => got.body };
+  return { ok: got.status >= 200 && got.status < 300 && !got.truncated, status: got.status, headers: { get: (name) => got.headers[name.toLowerCase()] ?? null }, text: async () => got.body };
 };
 
 export async function guardedFetch(fetcher: Fetcher, url: string, init: { signal: AbortSignal; headers: Record<string, string> }): Promise<Fetched> {

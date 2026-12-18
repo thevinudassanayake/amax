@@ -8,8 +8,8 @@ import { rssLink } from "../server/rss";
 
 const init = () => ({ signal: AbortSignal.timeout(1000), headers: {} });
 const ok = (text: string) => async () => ({ ok: true, text: async () => text });
-const wire = (answer: (url: string) => { status: number; headers?: Record<string, string>; body?: string }, seen: string[] = []) =>
-  setEgress({ resolve: async () => [{ address: "93.184.216.34", family: 4 }], exchangeGet: async (url) => { seen.push(url.href); const a = answer(url.href); return { headers: {}, body: "", ...a }; } });
+const wire = (answer: (url: string) => { status: number; headers?: Record<string, string>; body?: string; truncated?: boolean }, seen: string[] = []) =>
+  setEgress({ resolve: async () => [{ address: "93.184.216.34", family: 4 }], exchangeGet: async (url) => { seen.push(url.href); const a = answer(url.href); return { headers: {}, body: "", truncated: false, ...a }; } });
 const redirect = (to: string) => ({ status: 302, headers: { location: to } });
 
 afterEach(() => setEgress({}));
@@ -28,7 +28,7 @@ describe("redirects are followed by hand, every hop through the egress guard", (
   it("a redirect to a name that resolves to a private address is refused at connect", async () => {
     setEgress({
       resolve: async (host) => [{ address: host === "news.example.com" ? "93.184.216.34" : "10.0.0.5", family: 4 }],
-      exchangeGet: (url, _i, lookup) => new Promise((done, fail) => lookup(url.hostname, {}, (e) => (e ? fail(e) : done(url.hostname === "news.example.com" ? { status: 302, headers: { location: "https://evil.example.com/x" }, body: "" } : { status: 200, headers: {}, body: "x" })))),
+      exchangeGet: (url, _i, lookup) => new Promise((done, fail) => lookup(url.hostname, {}, (e) => (e ? fail(e) : done(url.hostname === "news.example.com" ? { status: 302, headers: { location: "https://evil.example.com/x" }, body: "", truncated: false } : { status: 200, headers: {}, body: "x", truncated: false })))),
     });
     await expect(guardedFetch(publicFetch, "https://news.example.com/a", init())).rejects.toThrow(/private address/);
   });
@@ -46,6 +46,14 @@ describe("redirects are followed by hand, every hop through the egress guard", (
     const got = await guardedFetch(publicFetch, "https://news.example.com/a", init());
     expect([await got.text(), got.url, got.ok]).toEqual(["done", "https://news.example.com/b", true]);
     expect(seen).toEqual(["https://news.example.com/a", "https://news.example.com/b"]);
+  });
+
+  it("a body cut at the cap is not ok: the feed is named failed and the page is dropped", async () => {
+    wire(() => ({ status: 200, body: "<rss><channel></channel></rss>", truncated: true }));
+    expect((await publicFetch("https://news.example.com/a", init())).ok).toBe(false);
+    const feed: Source = { name: "cut", url: "https://cut.example.com/rss", page: "p", kind: "rss", type: "news" };
+    expect(await readNews([feed], publicFetch)).toEqual({ items: [], failed: ["cut"], dropped: 0 });
+    expect(await fetchPages([{ name: "N", url: "https://news.example/list" }], publicFetch)).toEqual([]);
   });
 
   it.each([[200, true], [404, false], [500, false]])("status %i reads as ok=%s", async (status, good) => {

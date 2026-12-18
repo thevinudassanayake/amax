@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { safeGet, setEgress } from "../src";
 
 const init = () => ({ headers: {}, signal: new AbortController().signal });
-const answer = { status: 200, headers: { location: "/x" }, body: "ok" };
+const answer = { status: 200, headers: { location: "/x" }, body: "ok", truncated: false };
 
 afterEach(() => setEgress({}));
 

@@ -13,7 +13,7 @@ const refreshOn = (id: string, event: string, counts: (payload: Record<string, u
   async handle({ tx, tenantId, event: e }) {
     if (!counts(e.payload)) return;
     const prefix = `${JOBS.briefing}:refresh:${thisHour()}`;
-    const [{ total, waiting }] = await tx.execute(sql`select count(*)::int as total, count(*) filter (where status = 'running' and lease is null and not exists (select 1 from workflows.step s where s.run_id = r.id))::int as waiting
+    const [{ total, waiting }] = await tx.execute(sql`select count(*)::int as total, count(*) filter (where status = 'running' and lease is null and launched_at is null and not exists (select 1 from workflows.step s where s.run_id = r.id))::int as waiting
       from workflows.run r where workflow = ${JOBS.briefing} and key like ${`${prefix}:%`}`);
     if (waiting) return;
     await startWorkflow(tenantId, JOBS.briefing, {}, { tx, key: `${prefix}:${total}`, startedBy: "insights" });

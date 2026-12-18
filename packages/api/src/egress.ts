@@ -1,6 +1,7 @@
 import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { BlockList, isIP } from "node:net";
 import { request } from "node:https";
+import { StringDecoder } from "node:string_decoder";
 
 // Outgoing webhooks go only to public receivers (review 058 B8). The URL is checked when it is
 // subscribed, and again at delivery on the address the host resolves to, and the connection is made
@@ -92,22 +93,25 @@ const httpsExchange: Exchange = (url, init, lookup) =>
 
 const httpsSend: Send = (url, init, lookup) => httpsExchange(url, init, lookup).then((r) => r.status);
 
-type Got = { status: number; headers: Record<string, string>; body: string };
+type Got = { status: number; headers: Record<string, string>; body: string; truncated: boolean };
 type ExchangeGet = (url: URL, init: { headers: Record<string, string>; signal: AbortSignal }, lookup: Lookup, maxBytes: number) => Promise<Got>;
 const MAX_GET_BODY = 1024 * 1024;
 
-// A page is read up to the cap and the request is destroyed there, so the rest is never buffered. A socket
-// that closes without an end settles as an error instead of hanging.
+// A page is read up to the cap and the request is destroyed at the first byte past it, so the rest is never
+// buffered and the answer says it was cut (truncated). A body of exactly the cap is whole. A cut never splits a
+// multi-byte character. A socket that closes without an end settles as an error instead of hanging.
 const httpsExchangeGet: ExchangeGet = (url, init, lookup, maxBytes) =>
   new Promise((ok, fail) => {
     const req = request(url, { method: "GET", headers: init.headers, lookup: lookup as never, signal: init.signal }, (res) => {
       const chunks: Buffer[] = [];
       let size = 0, done = false;
-      const finish = () => {
+      const finish = (truncated: boolean) => {
         if (done) return;
         done = true;
+        const bytes = Buffer.concat(chunks);
+        const body = truncated ? new StringDecoder("utf8").write(bytes) : bytes.toString("utf8");
         const headers = Object.fromEntries(Object.entries(res.headers).map(([k, v]) => [k.toLowerCase(), [v].flat().join(", ")]));
-        ok({ status: res.statusCode ?? 0, headers, body: Buffer.concat(chunks).toString("utf8") });
+        ok({ status: res.statusCode ?? 0, headers, body, truncated });
       };
       const cut = (e: Error) => {
         if (done) return;
@@ -118,12 +122,12 @@ const httpsExchangeGet: ExchangeGet = (url, init, lookup, maxBytes) =>
         const room = maxBytes - size;
         chunks.push(chunk.subarray(0, room));
         size += Math.min(chunk.length, room);
-        if (chunk.length >= room) {
-          finish();
+        if (chunk.length > room) {
+          finish(true);
           req.destroy();
         }
       });
-      res.on("end", finish);
+      res.on("end", () => finish(false));
       res.on("aborted", () => cut(new Error("the connection closed before the answer ended")));
       res.on("close", () => cut(new Error("the connection closed before the answer ended")));
       res.on("error", cut);
