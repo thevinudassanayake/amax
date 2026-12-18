@@ -14,11 +14,11 @@ const ADDS: Record<RiskTab, string> = { delivery: "Delivery: will the date hold?
 
 const pct = (r: InsightRef) => (r.data.percent == null ? -1 : num(r.data.percent));
 
-const worstPerProject = (list: InsightRef[]) => {
+const worstPerProject = (list: InsightRef[], undated: boolean) => {
   const by = new Map<string, InsightRef>();
   for (const r of list) {
     const key = String(r.data.projectId ?? r.id), old = by.get(key);
-    if (pct(r) >= 30 && (!old || pct(r) > pct(old))) by.set(key, r);
+    if ((pct(r) >= 30 || (undated && r.data.percent == null)) && (!old || pct(r) > pct(old))) by.set(key, r);
   }
   return [...by.values()];
 };
@@ -28,7 +28,7 @@ export function Risks({ risks, tab, horizon }: { risks: InsightRef[]; tab: RiskT
   const rows = worstPerProject(risks.filter((r) => r.data.tab === tab).flatMap((r) => {
     const d = live.get(String(r.data.projectId));
     return d && num(d.daysLeft) > horizonDays(horizon) ? [] : [d ? { ...r, data: { ...r.data, goLive: d.goLive } } : r];
-  }));
+  }), tab === "commercial");
   const View = VIEW[tab];
   return (
     <section className="card flush pinnable" id="risks" aria-labelledby="risks-title">

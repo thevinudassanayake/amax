@@ -51,7 +51,7 @@ export async function factsFor(tenantId: string, viewer: Parameters<typeof month
     const months = Array.from({ length: 6 }, (_, i) => `${shiftMonth(today.slice(0, 7), i)}-01`);
     for (const m of await withTenant(db, tenantId, (tx) => monthOutlook(tx, viewer, months, new Date(`${today}T12:00:00Z`))))
       for (const b of m.bench) bench.set(b.skill, (bench.get(b.skill) ?? new Set<string>()).add(b.personId));
-    for (const h of await withTenant(db, tenantId, (tx) => skillHolders(tx))) total.set(h.skill, (total.get(h.skill) ?? new Set<string>()).add(h.personId));
+    for (const h of await withTenant(db, tenantId, (tx) => skillHolders(tx, viewer))) total.set(h.skill, (total.get(h.skill) ?? new Set<string>()).add(h.personId));
   }
   const open = canEver(viewer, "presales:read") ? await withTenant(db, tenantId, (tx) => listOpportunityRefs(tx, { open: true })) : [];
   const people = new Map(names.map((s) => [s, { bench: bench.get(s) ?? new Set<string>(), total: total.get(s) ?? new Set<string>() }] as const));

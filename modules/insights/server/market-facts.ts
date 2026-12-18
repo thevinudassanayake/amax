@@ -24,7 +24,7 @@ export async function promotionsFact(tx: Tx, ctx: ServiceContext, today: string)
 }
 
 export async function winRateFact(tx: Tx, today: string): Promise<Fact> {
-  const year = Number(today.slice(0, 4)), last = `${year - 1}${today.slice(4)}`;
+  const year = Number(today.slice(0, 4)), last = `${year - 1}-${today.slice(5) === "02-29" ? "02-28" : today.slice(5)}`;
   const now = winRate(await closedDeals(tx, { from: `${year}-01-01`, to: today }));
   const before = winRate(await closedDeals(tx, { from: `${year - 1}-01-01`, to: last }));
   if (now.rate === null) return { key: "market:win-rate", insight: null };

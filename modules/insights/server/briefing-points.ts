@@ -19,6 +19,6 @@ export function sourced(proposed: unknown[], given: Pick<InsightRef, "sources" |
     const sources = v.data.sources.filter((s) => given.some((i) => i.sources.some((x) => keyOf(x) === keyOf(s))));
     const from = given.filter((i) => i.sources.some((x) => sources.some((s) => keyOf(s) === keyOf(x))));
     const newest = from.reduce((day, i) => ((i.asOf ?? "") > day ? i.asOf : day), "");
-    return sources.length ? [{ ...v.data, sources, newest, scope: from.find((i) => i.scope)?.scope ?? null, needs: from.find((i) => i.needs)?.needs ?? null }] : [];
+    return sources.length ? [{ ...v.data, sources, newest, scope: from.find((i) => i.scope)?.scope ?? null, needs: from.find((i) => i.needs)?.needs ?? given.find((i) => i.needs)?.needs ?? null }] : [];
   }).sort(byImportance).slice(0, MAX_POINTS);
 }
