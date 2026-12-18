@@ -13,7 +13,7 @@
 | Design | - | - |
 | Tasks | ✅ Done |  |
 | Build | ✅ Done | 6/6 tasks — all tasks committed |
-| Verify | ✅ Done | PASS — see ## Verify |
+| Verify | ✅ Done | PASS — re-recorded after the CI fix |
 
 ## Task Progress
 
