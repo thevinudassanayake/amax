@@ -13,7 +13,7 @@
 | Design | - | - |
 | Tasks | ✅ Done |  |
 | Build | ✅ Done |  |
-| Verify | ✅ Done |  |
+| Verify | ✅ Done | PASS — re-recorded 18 Dec 2026 after the last code commit (e2e checks follow the demo data); full CI on PR 21 passed |
 
 ## Task Progress
 
