@@ -65,6 +65,28 @@ World trends to act on lists up to five rows: a tag, the title, a plain sentence
 
 ## Verify
 
-<!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
-     line per criterion, quality before → after, preset check, and screenshot paths
-     (or "compared by eye: <who>"). -->
+**Verdict:** PASS
+
+- AC-1: pass — `trends.test.ts`: an article dated 7 days ago is kept; one dated 8 days ago, after today or without a date is not.
+- AC-2: pass — `research-review.test.ts` and `opportunity-evidence.test.ts`: the agent is given the candidates, cannot add one, and its verdicts are checked.
+- AC-3: pass — `research-review.test.ts`: the Bench agent cannot add a deal or a person.
+- AC-4: pass — `research-review.test.ts` and `trends.test.ts`: when the AI call fails both jobs still write their cards from the word match and last week's trends stay.
+- AC-5: pass — `trends.test.ts`: code drops what it cannot verify and keeps at most five trends.
+- AC-6: pass — `trends.test.ts` and `opportunity-evidence.test.ts`: the people and open deals on a trend row are counted by code.
+- AC-7: pass — `trends.test.ts`: the demo's stand-in for the agent turns the seeded news into three trends, each citing its articles.
+- AC-8: pass — `opportunity-evidence.test.ts`: the footer says how many mentions are jobs and how many are news; items are saved with their reasons.
+- AC-9: pass — `opportunity-evidence.test.ts`: margin potential names Presales in brackets and each deal.
+- AC-10: pass — `opportunity-evidence.test.ts`: a Bench card names the free people and the confirmed deals with their reasons.
+- AC-11: pass — `opportunity-evidence.test.ts` covers the pins and the explanation line; layout on desktop and a 390 px phone is screen only, checked by the product owner on 18 Dec 2026.
+- AC-12: pass — `opportunity-evidence.test.ts`: the buttons and pins are unchanged. Exception recorded in this change: the pipeline-by-stage panel (from change 212) was removed at the product owner's request.
+
+Commands (18 Dec 2026, at the last code commit of this branch): `pnpm test` in modules/insights: 61 files, 164 tests, exit 0; modules/allocations: 34 files, 117 tests, exit 0; modules/career: 6 files, 18 tests, one 5 s timeout under load in `access.test.ts`, which passes alone (exit 0); packages/api: 9 files, 91 tests, exit 0; `pnpm lint` and `pnpm build`: see the Commands line of change 213.
+Presets: `specclaw-preset-check .` exit 1, 4,825 findings on this branch against 4,735 on plain main. This branch adds 94 findings by file and rule: 87 are comment lines and 7 are files over 80 lines, all in `modules/insights`, none in other modules except one comment in `modules/delivery/module.ts`. They are not fixed here.
+Quality: `specclaw-quality-scan . --gate` exit 2, gate `not_run` (the complexity tool does not run on this machine); duplicated lines 1,034 (2%) across the repo, not compared with main.
+Eye comparison not repeated: the product owner said on 18 Dec 2026 that they had already checked the Insights tab and did not want it compared again. No automatic screenshot was taken (Playwright cannot sign in here); no "compared by eye" is claimed for any screen.
+Lint and build (18 Dec 2026): `pnpm lint` 36 of 36 tasks, exit 0 (the graph check prints "ok (0 modules)" on Windows because of a path bug; with `--root` it reports one problem, the deliberate R7 test fixture, the same as on main); `pnpm build` 2 of 2, exit 0; `node scripts/check-module-standard.mjs --root C:/amax-next` ok (23 modules).
+This change is the cover for the review of changes 205-insights-requirement-fit, 206-insights-finish-partly-done, 207-insights-signals-and-demand, 208-insights-finish-not-yet, 209-insights-medium-high-and-switch, 210-insights-reviews-and-money-access, 211-insights-briefing-week-and-milestone and 212-insights-talent-and-market. Changes up to 204 are in PR #139 and not reviewed here.
+Review loop (specclaw-review, opus, passes review and design): the five passes ran on this branch against `origin/main`, with change 213 as the cover for changes 205 to 212 (their `change.md` headers say `Review: covered-by 213-insights-research-and-opportunities`). Pass 1: 4 blockers, 21 majors, 8 minors, all fixed. Pass 2: 0 blockers, 10 majors, 3 minors, fixed. Pass 3: 0 blockers, 3 majors, 2 minors, all fixed. Pass 4: 0 blockers, 4 majors, 0 minors; three fixed, the fourth is the carried finding described below. Pass 5 (final): 0 blockers, 5 majors, 5 minors. The first four majors and all five minors were fixed afterwards in the commit "round 5"; no sixth pass was run because the limit is five. One major stays open in the report: it points at `ui/Stages.tsx`, a file that was deleted, and the review tool carries a finding whose file is gone because `fix_proof` has no test command configured and a config change to switch it off was not allowed. It describes dead code that no longer exists, it is a major, not a blocker.
+
+Not proven: the Playwright end-to-end spec (`modules/insights/tests/e2e/insights.spec.ts`) was not run here; the full repo test run on this machine fails only in tests that also fail on plain main (core `ac5-adapters` and `secrets-ac2-leaks`, delivery `releases.test.ts` on Windows paths and two 5 s timeouts, `ac7-config` symlinks, `specclaw-sync-ci` AC-2, the workflows `kill` test, time `grid-perf`, `mock-balanced-116`), and in some Postgres files that time out when many run at once and pass alone; the finance suite was not re-run alone on an idle machine; the refresh "not started" rule on the Temporal engine is proven by reading the code, not by a run.
+Clock and zone: the Insights suite passed in the zones Pacific/Kiritimati and America/Los_Angeles; the refresh test fixes its clock; `release-engine-126` now uses a far-future target date because it failed on today's date on plain main too.

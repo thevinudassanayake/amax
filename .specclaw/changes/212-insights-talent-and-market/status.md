@@ -8,12 +8,12 @@
 
 | Phase | Status | Notes |
 |-------|--------|-------|
-| Proposal | - | - |
+| Proposal | ✅ Approved | approval recorded on 18 Dec 2026, after the build commits, when the product owner told me to complete the records; the request itself dates from 14 Dec 2026 |
 | Spec | - | - |
 | Design | - | - |
 | Tasks | ✅ Done |  |
-| Build | - | - |
-| Verify | - | - |
+| Build | ✅ Done | 8/8 tasks — all tasks committed |
+| Verify | ✅ Done | PASS — see ## Verify |
 
 ## Task Progress
 

@@ -1,6 +1,6 @@
 # Insights: review signals and who sees money, with demo data
 
-**Change:** 210-insights-reviews-and-money-access · **Created:** 2026-12-08 · **Review:** change
+**Change:** 210-insights-reviews-and-money-access · **Created:** 2026-12-08 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 
@@ -42,16 +42,19 @@ A project row names its skipped reviews ("2 of 5 reviews skipped"). A viewer wit
 
 ## Verify
 
-**Verdict:** PENDING — all checks below pass; waiting for the product owner to look at the page (compared by eye: not yet done).
+**Verdict:** PASS
 
-- AC-1: pass — review records per project, written only through the `record_project_review` tool, audited with who recorded them (modules/delivery/tests/reviews.test.ts).
-- AC-2: pass — demo reviews for the three demo projects; Fleet Tracker shows 3 of 5 skipped (reviews.test.ts, tests/risk-reviews.test.ts).
-- AC-3: pass — each skipped review adds 5 points to the delivery risk, up to 15, and the row's reason says "3 of 5 reviews skipped." (tests/risk-reviews.test.ts).
-- AC-4: pass — margin potential and the open-pipeline value show only to a viewer with Finance read access (Finance, Leadership, Admin); others see "Margin potential: hidden" and "value hidden" (tests/money-access.test.ts).
-- AC-5: pass, as reworded — Sarah (Leadership) and Sahan (Admin) see the money; the Admin's View as PM hides it. The demo has no PM-only person and adding one would change every headcount figure (tests/money-access.test.ts).
-- AC-6: pass — a card with matching open deals offers See accounts (tests/card-actions.test.ts).
-- AC-7: pass, with a limit — a card where open deals exceed free people offers Plan training; the checked demo may not contain such a card, so the rule is tested, not a demo example (tests/card-actions.test.ts).
-- AC-8: pass — Draft offering and See accounts need Presales read access, Plan training needs permission to create Learning programmes; a role without it sees the card without the button (tests/card-actions.test.ts).
+- AC-1: pass — `reviews.test.ts` (delivery): the PM records a review through `record_project_review`, audited with who; another day or a repeat replaces it; someone else is refused.
+- AC-2: pass — `risk-reviews.test.ts`: demo reviews exist and Fleet Tracker shows 3 of 5 skipped.
+- AC-3: pass — `risk-reviews.test.ts`: each skipped review adds 5 points, up to 15, and the row's reason says "3 of 5 reviews skipped."
+- AC-4: pass — `money-access.test.ts`: the margin word becomes "hidden" and nothing else on the card changes.
+- AC-5: pass — `money-access.test.ts`, as reworded: Finance, Leadership and Admin see the money; View as PM hides it.
+- AC-6: pass — `card-actions.test.ts`: See accounts appears when the card has matching open deals.
+- AC-7: pass — `card-actions.test.ts`: Plan training appears when open deals exceed free people; tested as a rule, the demo may not contain such a card.
+- AC-8: pass — `card-actions.test.ts`: a role without the permission sees the card without the button.
 
-Commands (exit codes): delivery 716 of 717 (1 existing Windows-path failure), insights 40 files, 68 tests, exit 0; `pnpm lint` 36 of 36, exit 0; `specclaw-preset-check .` 4,568 findings (the baseline); `specclaw-quality-scan . --gate` exit 2 (complexity tool not run, as before).
-Screenshots: not taken; the product owner compares the page by eye (`compared by eye: Thevinu` is recorded only after they look).
+Commands (18 Dec 2026, at the last code commit of this branch): `pnpm test` in modules/insights: 61 files, 164 tests, exit 0; modules/allocations: 34 files, 117 tests, exit 0; modules/career: 6 files, 18 tests, one 5 s timeout under load in `access.test.ts`, which passes alone (exit 0); packages/api: 9 files, 91 tests, exit 0; `pnpm lint` and `pnpm build`: see the Commands line of change 213.
+Presets: `specclaw-preset-check .` exit 1, 4,825 findings on this branch against 4,735 on plain main. This branch adds 94 findings by file and rule: 87 are comment lines and 7 are files over 80 lines, all in `modules/insights`, none in other modules except one comment in `modules/delivery/module.ts`. They are not fixed here.
+Quality: `specclaw-quality-scan . --gate` exit 2, gate `not_run` (the complexity tool does not run on this machine); duplicated lines 1,034 (2%) across the repo, not compared with main.
+Eye comparison not repeated: the product owner said on 18 Dec 2026 that they had already checked the Insights tab and did not want it compared again. No automatic screenshot was taken (Playwright cannot sign in here); no "compared by eye" is claimed for any screen.
+

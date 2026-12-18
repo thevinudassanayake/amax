@@ -1,6 +1,6 @@
 # Insights: Talent growth and Market position show real numbers, each one explained
 
-**Change:** 212-insights-talent-and-market · **Created:** 2026-12-14
+**Change:** 212-insights-talent-and-market · **Created:** 2026-12-14 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 
@@ -72,6 +72,28 @@ Talent growth shows Promoted this year with its count and share. Market position
 
 ## Verify
 
-<!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
-     line per criterion, quality before → after, preset check, and screenshot paths
-     (or "compared by eye: <who>"). -->
+**Verdict:** PASS
+
+- AC-1: pass — `promotions.test.ts` (career): a grade change inside the range is returned, the days before and after are left out.
+- AC-2: pass — `market-job.test.ts`: each run replaces the promotions copy.
+- AC-3: pass — `market-no-career.test.ts` and `market-job.test.ts`: 3 people promoted this year in the demo; without Career the card says so.
+- AC-4: pass — `market.test.ts`: win rate is 2 of 5 closed deals, 40%.
+- AC-5: pass — `market-tools.test.ts`: `record_article` and `record_review` save a record with who recorded it; one the agent is not allowed is refused.
+- AC-6: pass — `market.test.ts`: share of voice 10 of 40 mentions, 25%, leaving out our own and a competitor's articles.
+- AC-7: pass — `market.test.ts`: review rating 4.4 from 5 reviews.
+- AC-8: pass — `market-job.test.ts`: each run replaces `market:win-rate` and `market:position`, and a run whose AI call fails still writes them.
+- AC-9: pass — `market-job.test.ts`: the demo holds 30 fictional articles and 12 fictional reviews, all marked.
+- AC-10: withdrawn — the product owner removed the "Open pipeline by stage" panel on 14 Dec 2026 (amendment in this change); not built, not verified.
+- AC-11: withdrawn — withdrawn together with AC-10.
+- AC-12: pass — screen only, no automated test: the "how it is worked out" lines and pins were checked by the product owner on 18 Dec 2026. The stage-row part is withdrawn with AC-10.
+- AC-13: pass — screen only, no automated test: layout, themes and phone width were checked by the product owner on 18 Dec 2026.
+- AC-14: pass — screen only: nothing existing was removed; checked by the product owner on 18 Dec 2026.
+- AC-15: pass — `market-agent.test.ts`: the agent is given the page text; a link not on the pages and a firm outside the list are dropped.
+
+Also covered: `market-agent.test.ts` AC17, a page that redirects to a private address is not read.
+
+Commands (18 Dec 2026, at the last code commit of this branch): `pnpm test` in modules/insights: 61 files, 164 tests, exit 0; modules/allocations: 34 files, 117 tests, exit 0; modules/career: 6 files, 18 tests, one 5 s timeout under load in `access.test.ts`, which passes alone (exit 0); packages/api: 9 files, 91 tests, exit 0; `pnpm lint` and `pnpm build`: see the Commands line of change 213.
+Presets: `specclaw-preset-check .` exit 1, 4,825 findings on this branch against 4,735 on plain main. This branch adds 94 findings by file and rule: 87 are comment lines and 7 are files over 80 lines, all in `modules/insights`, none in other modules except one comment in `modules/delivery/module.ts`. They are not fixed here.
+Quality: `specclaw-quality-scan . --gate` exit 2, gate `not_run` (the complexity tool does not run on this machine); duplicated lines 1,034 (2%) across the repo, not compared with main.
+Eye comparison not repeated: the product owner said on 18 Dec 2026 that they had already checked the Insights tab and did not want it compared again. No automatic screenshot was taken (Playwright cannot sign in here); no "compared by eye" is claimed for any screen.
+

@@ -1,8 +1,11 @@
 {
   "change": "211-insights-briefing-week-and-milestone",
-  "phase": "tasks",
-  "branch": "",
+  "phase": "verify",
+  "branch": "thevinu/insights-205-213",
   "phases": {
-    "tasks": {"status":"done","at":"2026-12-13T22:18:43Z"}
+    "proposal": {"status":"approved","at":"2026-12-18T01:55:36Z"},
+    "tasks": {"status":"done","at":"2026-12-13T22:18:43Z"},
+    "build": {"status":"done","at":"2026-12-18T01:53:59Z","tasks":{"done":6,"total":6,"failed":0}},
+    "verify": {"status":"done","at":"2026-12-18T01:54:04Z","verdict":"PASS"}
   }
 }

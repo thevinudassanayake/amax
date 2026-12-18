@@ -1,6 +1,6 @@
 # Insights: a signal count on every card, and demand with an 8-quarter chart on the bench cards
 
-**Change:** 207-insights-signals-and-demand · **Created:** 2026-12-06 · **Review:** change
+**Change:** 207-insights-signals-and-demand · **Created:** 2026-12-06 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 

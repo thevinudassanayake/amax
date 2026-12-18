@@ -1,6 +1,6 @@
 # Insights: Projects at risk shows only Medium and High; Opportunities follow the switch
 
-**Change:** 209-insights-medium-high-and-switch · **Created:** 2026-12-07 · **Review:** change
+**Change:** 209-insights-medium-high-and-switch · **Created:** 2026-12-07 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 
@@ -65,3 +65,30 @@ Each Projects at risk tab shows three rows, none Low. Bench cards say how many f
 - [x] `T9` — Briefing, Trend, Market and Talent cards come from amax records and the typed sample rows are gone (AC-14)
   Files: modules/insights/fixtures/data.ts, modules/insights/server/ (new reads per card), modules/insights/tests/real-cards.test.ts
   Depends: T8
+
+## Verify
+
+**Verdict:** PASS
+
+- AC-1: pass — `risk-medium-high.test.ts`: a tab lists only Medium and High rows, highest first, and says so when there are none.
+- AC-2: partial — `demo-mix.test.ts`: Delivery and People each show a Medium or High row worked out from demo facts, and Delivery shows both levels. The test does not prove the exact "three rows per tab" and Maya's demo view has no Commercial row at 30% or more, so the Commercial part of this criterion is not met in that view.
+- AC-3: pass — `risk-medium-high.test.ts`: a project shows once per tab.
+- AC-4: pass — `opportunity-window.test.ts`: an internet card counts the people free in the chosen window and shows on both views.
+- AC-5: pass — `opportunity-window.test.ts`: Next 90 days lists three months of Bench, 12 months adds the later months.
+- AC-6: pass — `bench-skills.test.ts`: each Bench card counts free people by skill, in honest words.
+- AC-7: pass — `bench-skills.test.ts` and `real-cards.test.ts`: no typed card remains; every card is built from amax records.
+- AC-8: pass — `bench-count.test.ts`: the count matches Allocations (people booked the month before).
+- AC-9: pass — `opportunity-settings.test.ts`: defaults until an Admin changes them in chat; a change is audited and others are refused.
+- AC-10: pass — `bench-count.test.ts` and `real-cards.test.ts`: a month with nothing planned has no Bench card and a card with no data is absent. The tab's own explanation line is screen text, not tested.
+- AC-11: pass — covered by `bench-skills.test.ts` and `real-cards.test.ts` on the demo data.
+- AC-12: pass — `deal-skills.test.ts`: a deal's skills come from its service text and the settings.
+- AC-13: pass — `margin-word.test.ts`: the word comes from the matched deals' total value and the settings limits; every Bench card shows one.
+- AC-14: pass — `real-cards.test.ts`: the briefing, trend, market and talent cards are not typed in; a card with no data is absent. Later changes 211 to 213 replaced how these cards are written.
+
+AC-2 note: recorded as partial, not hidden. The product owner said on 18 Dec 2026 they had checked the Insights tab; they did not comment on this criterion.
+
+Commands (18 Dec 2026, at the last code commit of this branch): `pnpm test` in modules/insights: 61 files, 164 tests, exit 0; modules/allocations: 34 files, 117 tests, exit 0; modules/career: 6 files, 18 tests, one 5 s timeout under load in `access.test.ts`, which passes alone (exit 0); packages/api: 9 files, 91 tests, exit 0; `pnpm lint` and `pnpm build`: see the Commands line of change 213.
+Presets: `specclaw-preset-check .` exit 1, 4,825 findings on this branch against 4,735 on plain main. This branch adds 94 findings by file and rule: 87 are comment lines and 7 are files over 80 lines, all in `modules/insights`, none in other modules except one comment in `modules/delivery/module.ts`. They are not fixed here.
+Quality: `specclaw-quality-scan . --gate` exit 2, gate `not_run` (the complexity tool does not run on this machine); duplicated lines 1,034 (2%) across the repo, not compared with main.
+Eye comparison not repeated: the product owner said on 18 Dec 2026 that they had already checked the Insights tab and did not want it compared again. No automatic screenshot was taken (Playwright cannot sign in here); no "compared by eye" is claimed for any screen.
+

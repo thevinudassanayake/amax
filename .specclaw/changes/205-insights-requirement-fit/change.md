@@ -1,6 +1,6 @@
 # Insights: the page follows the requirement (briefing, window, risk level, opportunity order)
 
-**Change:** 205-insights-requirement-fit · **Created:** 2026-12-04 · **Review:** change
+**Change:** 205-insights-requirement-fit · **Created:** 2026-12-04 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 

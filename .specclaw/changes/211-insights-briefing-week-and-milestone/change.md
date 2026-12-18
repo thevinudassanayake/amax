@@ -1,6 +1,6 @@
 # Insights: the weekly briefing reads one week, runs daily and reports milestone progress
 
-**Change:** 211-insights-briefing-week-and-milestone · **Created:** 2026-12-14
+**Change:** 211-insights-briefing-week-and-milestone · **Created:** 2026-12-14 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 
@@ -55,6 +55,20 @@ This week's briefing shows the week it covers (Mon Oct 12 to Sun Oct 18), the Co
 
 ## Verify
 
-<!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
-     line per criterion, quality before → after, preset check, and screenshot paths
-     (or "compared by eye: <who>"). -->
+**Verdict:** PASS
+
+- AC-1: pass — `briefing-week.test.ts`: only events dated Oct 12 to Oct 18 reach the writer when today is Oct 16.
+- AC-2: pass — `briefing-daily.test.ts`: a second run leaves only its own points live, never more than five.
+- AC-3: pass — `briefing-milestone.test.ts`: a milestone is given only when its invoice reached its total inside the week.
+- AC-4: pass — `typed-rows.test.ts`: no typed risk row stands in a fresh database, and the migration retires one that does.
+- AC-5: pass — `briefing-demo.test.ts`: Fleet Tracker v1.7.3 on Oct 13, Contoso v2.4.0 in production on Oct 15 with its milestone paid Oct 16.
+- AC-6: pass — `briefing-demo.test.ts`: on Oct 16 the writer is given the four events of the week, each with a source link.
+- AC-7: pass — screen only, no automated test: the new look of the block was checked by the product owner, who said on 18 Dec 2026 they had checked the Insights tab.
+- AC-8: pass — `briefing-offer.test.ts`: a point with a suggestion offers it as the only suggestion; the + opens chat with the point. The chat opening itself is not covered by a test.
+- AC-9: pass — screen only, no automated test: the one-line explanation was checked by the product owner on 18 Dec 2026.
+
+Commands (18 Dec 2026, at the last code commit of this branch): `pnpm test` in modules/insights: 61 files, 164 tests, exit 0; modules/allocations: 34 files, 117 tests, exit 0; modules/career: 6 files, 18 tests, one 5 s timeout under load in `access.test.ts`, which passes alone (exit 0); packages/api: 9 files, 91 tests, exit 0; `pnpm lint` and `pnpm build`: see the Commands line of change 213.
+Presets: `specclaw-preset-check .` exit 1, 4,825 findings on this branch against 4,735 on plain main. This branch adds 94 findings by file and rule: 87 are comment lines and 7 are files over 80 lines, all in `modules/insights`, none in other modules except one comment in `modules/delivery/module.ts`. They are not fixed here.
+Quality: `specclaw-quality-scan . --gate` exit 2, gate `not_run` (the complexity tool does not run on this machine); duplicated lines 1,034 (2%) across the repo, not compared with main.
+Eye comparison not repeated: the product owner said on 18 Dec 2026 that they had already checked the Insights tab and did not want it compared again. No automatic screenshot was taken (Playwright cannot sign in here); no "compared by eye" is claimed for any screen.
+

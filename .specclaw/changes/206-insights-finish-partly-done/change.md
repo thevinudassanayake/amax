@@ -1,6 +1,6 @@
 # Insights: finish the partly-done requirements (window, trend, Commercial risk, briefing order, tab captions)
 
-**Change:** 206-insights-finish-partly-done · **Created:** 2026-12-06 · **Review:** change
+**Change:** 206-insights-finish-partly-done · **Created:** 2026-12-06 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 

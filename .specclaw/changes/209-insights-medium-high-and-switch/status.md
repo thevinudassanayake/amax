@@ -12,8 +12,8 @@
 | Spec | - | - |
 | Design | - | - |
 | Tasks | ✅ Done |  |
-| Build | 🔨 In-progress |  |
-| Verify | - | - |
+| Build | ✅ Done | 9/9 tasks — all 9 tasks committed; built before the review loop |
+| Verify | ✅ Done | PASS — see ## Verify; AC-2 partial |
 
 ## Task Progress
 

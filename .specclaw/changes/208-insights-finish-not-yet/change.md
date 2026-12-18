@@ -1,6 +1,6 @@
 # Insights: suggestion panel with saved decisions, events in the briefing, and internet research
 
-**Change:** 208-insights-finish-not-yet · **Created:** 2026-12-06 · **Review:** change
+**Change:** 208-insights-finish-not-yet · **Created:** 2026-12-06 · **Review:** covered-by 213-insights-research-and-opportunities
 
 ## Problem
 
