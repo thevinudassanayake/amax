@@ -14,8 +14,7 @@ import { dealsNeeding } from "./deal-skills";
 import { marginOf, type MarginData } from "./margin";
 import { opportunitySettings } from "./opportunity-settings";
 import { aiReviewer, dealKey, lineOk, type DealCandidate, type ItemCandidate, type Review, type Reviewer } from "./research-agent";
-import { guardedFetch, type Fetcher } from "./fetch-guard";
-import { pinnedFetch } from "./pinned-fetch";
+import { guardedFetch, publicFetch, type Fetcher } from "./fetch-guard";
 import { retireCards } from "./ingest-services";
 import { recordInsight, type InsightInput } from "./write";
 
@@ -82,7 +81,7 @@ async function benchSkills(tenantId: string, viewer: Parameters<typeof monthOutl
 type Found = { skill: string; fit: Fit; hits: Hit[]; texts: Map<Hit, string>; deals: { deal: OpportunityRef; skills: string[] }[] };
 
 /** `review` is the agent step; the default reads the key for the person the run acts for. A test or a demo seed passes its own. */
-export async function researchMarket(tenantId: string, fetcher: Fetcher = pinnedFetch, review?: Reviewer) {
+export async function researchMarket(tenantId: string, fetcher: Fetcher = publicFetch, review?: Reviewer) {
   const db = getRuntime().db;
   const { today, briefingFor } = await withTenant(db, tenantId, settingsOf);
   const viewer = briefingFor ? await host().viewerFor(tenantId, briefingFor) : null;

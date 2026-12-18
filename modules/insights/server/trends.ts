@@ -16,8 +16,7 @@ import { opportunitySettings } from "./opportunity-settings";
 import { settingsOf } from "./read";
 import { lineOk } from "./research-agent";
 import { matching } from "./research-sources";
-import type { Fetcher } from "./fetch-guard";
-import { pinnedFetch } from "./pinned-fetch";
+import { publicFetch, type Fetcher } from "./fetch-guard";
 import { aiTrends, VERDICTS, type DealFact, type Proposed, type SkillFact, type TrendInput, type TrendReviewer } from "./trend-agent";
 import { recordInsight, type InsightInput } from "./write";
 
@@ -81,7 +80,7 @@ export function trendRow(p: Proposed, input: TrendInput, facts: Facts, counted: 
  * and judges it; code counts our people and finds the deals, checks every article, saves up to five trends and
  * replaces last week's. When the agent cannot be reached, or returns nothing usable, last week's trends stay.
  */
-export async function writeTrends(tenantId: string, fetcher: Fetcher = pinnedFetch, review?: TrendReviewer) {
+export async function writeTrends(tenantId: string, fetcher: Fetcher = publicFetch, review?: TrendReviewer) {
   const db = getRuntime().db;
   const { today, briefingFor } = await withTenant(db, tenantId, settingsOf);
   const viewer = briefingFor ? await host().viewerFor(tenantId, briefingFor) : null;

@@ -7,8 +7,7 @@ import { JOBS } from "../contracts";
 import { readFirms, readPages } from "./market-store";
 import { recordArticle, recordReview } from "./market-records";
 import { Found, FIND_KIND } from "./market-find";
-import { guardedFetch, type Fetcher } from "./fetch-guard";
-import { pinnedFetch } from "./pinned-fetch";
+import { guardedFetch, publicFetch, type Fetcher } from "./fetch-guard";
 import { settingsOf } from "./read";
 
 export type Page = { name: string; url: string; text: string; links: string[] };
@@ -47,7 +46,7 @@ export function verified(found: unknown[], pages: Page[], firms: string[]): Foun
   });
 }
 
-export async function searchMarket(tenantId: string, step: Pick<StepContext, "recordToolCall" | "recordCost">, fetcher: Fetcher = pinnedFetch) {
+export async function searchMarket(tenantId: string, step: Pick<StepContext, "recordToolCall" | "recordCost">, fetcher: Fetcher = publicFetch) {
   const db = getRuntime().db;
   const { today, briefingFor, firms, listed } = await withTenant(db, tenantId, async (tx) => ({ ...(await settingsOf(tx)), firms: (await readFirms(tx)).map((f) => f.name), listed: await readPages(tx) }));
   const pages = await fetchPages(listed, fetcher);

@@ -17,7 +17,7 @@ export const insightsFixtures: FixtureSeed = async ({ tx, tenantId, shared }) =>
   for (const { by, lk: local, sources, ...i } of DEMO_CARDS) {
     if (live.has(i.key!)) continue;
     const ctx = contextFor.job(tenantId, by);
-    const worked = i.key!.startsWith("bench:") ? await benchRows(tx, tenantId, shared.today) : i;
+    const worked = i.key!.startsWith("bench:") ? await benchRows(tx, tenantId, shared.today, maya) : i;
     if (worked) await writeInsight(tx, ctx, { ...i, ...worked, scope: null, sources: sources.map(([label, evidenceRef]) => ({ label, evidenceRef })) });
   }
   const lk = shared.entities.find((e) => e.key === "lk")?.id ?? null;
