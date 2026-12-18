@@ -14,7 +14,7 @@ export const insightsFixtures: FixtureSeed = async ({ tx, tenantId, shared }) =>
   const [{ n }] = await tx.execute(sql`select count(*)::int as n from insights.insight`);
   // Demo cards (what the agents would write) go in beside whatever is there, but never over a live row with the same key.
   const live = new Set((await tx.execute(sql`select key from insights.insight where superseded_at is null and key is not null`)).map((r) => String(r.key)));
-  for (const { by, lk: local, sources, ...i } of DEMO_CARDS) {
+  for (const { by, sources, ...i } of DEMO_CARDS) {
     if (live.has(i.key!)) continue;
     const ctx = contextFor.job(tenantId, by);
     const worked = i.key!.startsWith("bench:") ? await benchRows(tx, tenantId, shared.today, maya) : i;
